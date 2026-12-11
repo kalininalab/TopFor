@@ -1,0 +1,106 @@
+
+
+=== CMD ===
+python <TOPFOR_ROOT>/modules/mol2_to_pdb.py <TOPFOR_ROOT>/examples/peptide_mode/3q4l_peptide.mol2 <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/peptide_amber_compatibility/peptide_input.pdb
+=== STDOUT ===
+Corrected atoms: 0
+Conversion successful: <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/peptide_amber_compatibility/peptide_input.pdb
+
+=== STDERR ===
+
+=== RETURN CODE === 0
+
+
+=== CMD ===
+tleap -f peptide_leap.in
+=== STDOUT ===
+-I: Adding <AMBERHOME>/dat/leap/prep to search path.
+-I: Adding <AMBERHOME>/dat/leap/lib to search path.
+-I: Adding <AMBERHOME>/dat/leap/parm to search path.
+-I: Adding <AMBERHOME>/dat/leap/cmd to search path.
+-f: Source peptide_leap.in.
+
+Welcome to LEaP!
+(no leaprc in search path)
+Sourcing: ./peptide_leap.in
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/parm10.dat
+Reading title:
+PARM99 + frcmod.ff99SB + frcmod.parmbsc0 + OL3 for RNA
+Loading parameters: <AMBERHOME>/dat/leap/parm/frcmod.ff14SB
+Reading force field modification type file (frcmod)
+Reading title:
+ff14SB protein backbone and sidechain parameters
+Loading library: <AMBERHOME>/dat/leap/lib/amino12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminoct12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminont12.lib
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.gaff
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.gaff done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/gaff.dat
+Reading title:
+AMBER General Force Field for organic molecules (Version 1.81, May 2017)
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ALC/ALC.prepin
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ZCL/ZCL.prepin
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ALC/ALC_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ZCL/ZCL_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading PDB file: <TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/peptide_amber_compatibility/peptide_input.pdb
+  total atoms in file: 53
+  Leap added 48 missing atoms according to residue templates:
+       48 H / lone pairs
+Checking 'peptide'....
+
+<AMBERHOME>/bin/teLeap: Warning!
+The unperturbed charge of the unit (-2.000000) is not zero.
+Checking parameters for unit 'peptide'.
+Checking for bond parameters.
+Checking for angle parameters.
+check:  Warnings: 1
+Unit is OK.
+Checking Unit.
+
+<AMBERHOME>/bin/teLeap: Warning!
+The unperturbed charge of the unit (-2.000000) is not zero.
+
+<AMBERHOME>/bin/teLeap: Note.
+Ignoring the warning from Unit Checking.
+
+Building topology.
+Building atom parameters.
+Building bond parameters.
+Building angle parameters.
+Building proper torsion parameters.
+Building improper torsion parameters.
+old PREP-specified impropers:
+ <ALC 369>:  -M   CA   N    H01 
+ <ALC 369>:  CA   +M   C    O   
+ <ZCL 372>:  -M   CA   N    H01 
+ <ZCL 372>:  CD2  CD1  CG   CB  
+ <ZCL 372>:  CG   CE1  CD1  H05 
+ <ZCL 372>:  CZ   CD1  CE1  ClE1
+ <ZCL 372>:  CE2  CE1  CZ   ClZ 
+ <ZCL 372>:  CZ   CD2  CE2  H07 
+ <ZCL 372>:  CE2  CG   CD2  H06 
+ <ZCL 372>:  CA   O    C    OXT 
+ total 20 improper torsions applied
+ 10 improper torsions in old prep form
+Building H-Bond parameters.
+Incorporating Non-Bonded adjustments.
+Not Marking per-residue atom chain types.
+Marking per-residue atom chain types.
+ (no restraints)
+	Quit
+
+Exiting LEaP: Errors = 0; Warnings = 2; Notes = 1.
+
+=== STDERR ===
+
+=== RETURN CODE === 0

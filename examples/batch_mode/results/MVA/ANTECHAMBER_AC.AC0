@@ -1,0 +1,63 @@
+CHARGE      0.00 ( 0 )
+Formula: H18 C9 N2 O2 
+ATOM      1  OC2 ACE     1      44.650  36.713   9.973 -0.628165         O
+ATOM      2  HC1 ACE     1      45.217  37.049   6.774  0.068968        HC
+ATOM      3  CC5 ACE     1      44.533  37.101   7.609 -0.167165        CT
+ATOM      4  CC4 ACE     1      45.247  36.721   8.888  0.661035         C
+ATOM      5  HC3 ACE     1      44.149  38.108   7.684  0.068968        HC
+ATOM      6  HC6 ACE     1      43.711  36.424   7.430  0.068968        HC
+ATOM      7  N   MVA     2      46.496  36.401   8.848 -0.468865         N
+ATOM      8  CA  MVA     2      47.249  36.019  10.074  0.038635        CX
+ATOM      9  C   MVA     2      48.643  36.581  10.153  0.635035         C
+ATOM     10  O   MVA     2      49.547  36.584   9.097 -0.620165         O
+ATOM     11  CB  MVA     2      47.360  34.523  10.344 -0.064765        CT
+ATOM     12  CG1 MVA     2      46.030  33.849  10.091 -0.093165        CT
+ATOM     13  CG2 MVA     2      47.909  34.268  11.746 -0.093165        CT
+ATOM     14  CN  MVA     2      47.248  36.393   7.600  0.077235        CT
+ATOM     15  H01 MVA     2      46.615  36.471  10.837  0.094635        H1
+ATOM     16  H02 MVA     2      48.075  34.078   9.652  0.073635        HC
+ATOM     17  H03 MVA     2      45.297  34.596   9.787  0.039802        HC
+ATOM     18  H04 MVA     2      46.142  33.108   9.299  0.039802        HC
+ATOM     19  H05 MVA     2      45.691  33.358  11.003  0.039802        HC
+ATOM     20  H06 MVA     2      48.793  34.885  11.907  0.039802        HC
+ATOM     21  H07 MVA     2      47.150  34.522  12.486  0.039802        HC
+ATOM     22  H08 MVA     2      48.178  33.216  11.846  0.039802        HC
+ATOM     23  H09 MVA     2      48.243  35.984   7.778  0.045635        H1
+ATOM     24  H10 MVA     2      46.729  35.777   6.866  0.045635        H1
+ATOM     25  H11 MVA     2      47.337  37.412   7.222  0.045635        H1
+ATOM     26  NM1 NME     3      49.024  37.094  11.274 -0.568965         N
+ATOM     27  CM2 NME     3      50.360  37.649  11.401  0.078235        CT
+ATOM     28  HM3 NME     3      48.393  37.109  12.063  0.335435         H
+ATOM     29  HM4 NME     3      51.069  36.862  11.607  0.042635        H1
+ATOM     30  HM5 NME     3      50.644  38.145  10.484  0.042635        H1
+ATOM     31  HM6 NME     3      50.386  38.366  12.209  0.042635        H1
+BOND    1    2    3    1    HC1  CC5
+BOND    2    3    4    1    CC5  CC4
+BOND    3    3    5    1    CC5  HC3
+BOND    4    3    6    1    CC5  HC6
+BOND    5    1    4    2    OC2  CC4
+BOND    6    4    7    1    CC4    N
+BOND    7    7    8    1      N   CA
+BOND    8    7   14    1      N   CN
+BOND    9    8    9    1     CA    C
+BOND   10    8   11    1     CA   CB
+BOND   11    8   15    1     CA  H01
+BOND   12    9   10    2      C    O
+BOND   13    9   26    1      C  NM1
+BOND   14   11   12    1     CB  CG1
+BOND   15   11   13    1     CB  CG2
+BOND   16   11   16    1     CB  H02
+BOND   17   12   17    1    CG1  H03
+BOND   18   12   18    1    CG1  H04
+BOND   19   12   19    1    CG1  H05
+BOND   20   13   20    1    CG2  H06
+BOND   21   13   21    1    CG2  H07
+BOND   22   13   22    1    CG2  H08
+BOND   23   14   23    1     CN  H09
+BOND   24   14   24    1     CN  H10
+BOND   25   14   25    1     CN  H11
+BOND   26   26   27    1    NM1  CM2
+BOND   27   26   28    1    NM1  HM3
+BOND   28   27   29    1    CM2  HM4
+BOND   29   27   30    1    CM2  HM5
+BOND   30   27   31    1    CM2  HM6

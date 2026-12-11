@@ -1,0 +1,16 @@
+TopFor selective hybrid parameters
+
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+
+IMPROPER
+CT-N -C -O         10.5          180.0         2.0          Using general improper torsional angle  X- X- C- O, penalty score=  6.0)
+CX-N -C -O         10.5          180.0         2.0          Using general improper torsional angle  X- X- C- O, penalty score=  6.0)
+
+NONBON
+

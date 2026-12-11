@@ -1,0 +1,76 @@
+
+
+=== CMD ===
+tleap -f ABA_test_ff14SB.leap.in
+=== STDOUT ===
+-I: Adding <AMBERHOME>/dat/leap/prep to search path.
+-I: Adding <AMBERHOME>/dat/leap/lib to search path.
+-I: Adding <AMBERHOME>/dat/leap/parm to search path.
+-I: Adding <AMBERHOME>/dat/leap/cmd to search path.
+-f: Source ABA_test_ff14SB.leap.in.
+
+Welcome to LEaP!
+(no leaprc in search path)
+Sourcing: ./ABA_test_ff14SB.leap.in
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/parm10.dat
+Reading title:
+PARM99 + frcmod.ff99SB + frcmod.parmbsc0 + OL3 for RNA
+Loading parameters: <AMBERHOME>/dat/leap/parm/frcmod.ff14SB
+Reading force field modification type file (frcmod)
+Reading title:
+ff14SB protein backbone and sidechain parameters
+Loading library: <AMBERHOME>/dat/leap/lib/amino12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminoct12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminont12.lib
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.gaff
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.gaff done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/gaff.dat
+Reading title:
+AMBER General Force Field for organic molecules (Version 1.81, May 2017)
+Loading Prep file: ./ABA.prepin
+Loading parameters: ./ABA_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading Mol2 file: ./ABA_capped.mol2
+Reading MOLECULE named ABA
+Checking 'ABA'....
+Checking parameters for unit 'ABA'.
+Checking for bond parameters.
+Checking for angle parameters.
+Unit is OK.
+ Creating ABA_capped.lib
+Building topology.
+Building atom parameters.
+Checking Unit.
+Building topology.
+Building atom parameters.
+Building bond parameters.
+Building angle parameters.
+Building proper torsion parameters.
+Building improper torsion parameters.
+ total 4 improper torsions applied
+Building H-Bond parameters.
+Incorporating Non-Bonded adjustments.
+Not Marking per-residue atom chain types.
+Marking per-residue atom chain types.
+  (Residues lacking connect0/connect1 - 
+   these don't have chain types marked:
+
+	res	total affected
+
+	ACE	1
+  )
+ (no restraints)
+	Quit
+
+Exiting LEaP: Errors = 0; Warnings = 0; Notes = 0.
+
+=== STDERR ===
+
+=== RETURN CODE ===
+0

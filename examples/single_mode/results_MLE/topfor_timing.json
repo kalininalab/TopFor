@@ -1,0 +1,9 @@
+{
+    "mode": "Single",
+    "charge_method": "bcc",
+    "successful_residues": [
+        "MLE"
+    ],
+    "failed_residues": [],
+    "total_execution_time_seconds": 9.266
+}

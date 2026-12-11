@@ -1,0 +1,16 @@
+{
+    "mode": "Batch",
+    "charge_method": "bcc",
+    "successful_residues": [
+        "ABA",
+        "ALC",
+        "BMT",
+        "DAL",
+        "MLE",
+        "MVA",
+        "OIC",
+        "SAR"
+    ],
+    "failed_residues": [],
+    "total_execution_time_seconds": 53.297
+}

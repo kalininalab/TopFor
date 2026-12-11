@@ -1,0 +1,9 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep OIC.prepin
+loadamberparams OIC_ff14SB.frcmod
+OIC = loadmol2 OIC_capped.mol2
+check OIC
+saveOff OIC OIC_capped.lib
+saveamberparm OIC OIC_test_ff14SB.prmtop OIC_test_ff14SB.inpcrd
+quit

@@ -1,0 +1,29 @@
+{
+  "resname": "ABA",
+  "head_name": "N",
+  "tail_name": "C",
+  "raw_head_name": "N",
+  "raw_tail_name": "C",
+  "main_chain": [
+    "CA"
+  ],
+  "pre_head_type": "C",
+  "post_tail_type": "N",
+  "source_input": "<TOPFOR_ROOT>/examples/peptide_mode/1xq7_peptide.mol2",
+  "source_subst_id": 6,
+  "source_subst_name": "ABA6",
+  "external_bonds": [],
+  "is_polymer_internal": true,
+  "is_n_terminal_like": false,
+  "is_c_terminal_like": false,
+  "is_cyclic_like": false,
+  "topology": "internal",
+  "has_oxt": false,
+  "has_n_terminal_protons": false,
+  "has_free_n_terminal_amine": false,
+  "preserve_oxt": false,
+  "skip_head_cap": false,
+  "skip_tail_cap": false,
+  "full_context_net_charge": 0,
+  "full_context_charge_source": "full_context_amino_acid_neutral_backbone"
+}

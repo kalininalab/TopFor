@@ -15,10 +15,11 @@ Public API
     split_top_into_itp(top_path, itp_out)              -> str
     ParmEdNotAvailable                                 -> exception
 
-NOTE: please confirm the ParmEd `save(..., format="gromacs")` call against
-your installed parmed version (`python -c "import parmed; print(parmed.__version__)"`);
-the public API has been stable for years but you should verify before
-relying on it for production runs.
+Note
+----
+This experimental conversion module is retained for development purposes.
+It is not part of the supported TopFor workflow.
+Cross-engine energy and force consistency has not been validated.
 """
 from __future__ import annotations
 

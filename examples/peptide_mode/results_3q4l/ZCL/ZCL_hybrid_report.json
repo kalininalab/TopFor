@@ -1,0 +1,29 @@
+{
+  "protein_source": "<TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ZCL/ZCL_ff14SB_raw.frcmod",
+  "gaff_source": "<TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ZCL/ZCL_gaff.frcmod",
+  "native_parameter_database": "<AMBERHOME>/dat/leap/parm/parm10.dat",
+  "native_supplementary_database": "<AMBERHOME>/dat/leap/parm/frcmod.ff14SB",
+  "summary": {
+    "replaced_groups": 0,
+    "inherited_native_nonbon": 0,
+    "unresolved_groups": 0,
+    "removed_native_conflicts": 0,
+    "retained_native_equivalent": 0,
+    "retained_no_native": 1,
+    "retained_ambiguous": 0
+  },
+  "replacements": [],
+  "unresolved": [],
+  "native_improper_protection": [
+    {
+      "atom_types": "CA-CA-CA-Cl",
+      "generated": [
+        1.1,
+        180.0,
+        2.0
+      ],
+      "action": "RETAIN_NO_NATIVE"
+    }
+  ],
+  "native_nonbon_inheritance": []
+}

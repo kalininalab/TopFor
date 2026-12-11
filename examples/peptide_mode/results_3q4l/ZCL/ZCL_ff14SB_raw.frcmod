@@ -1,0 +1,20 @@
+Remark line goes here
+MASS
+
+BOND
+
+ANGLE
+O -C -O2   80.000     126.000   same as O -C -O , penalty score=  8.1
+
+DIHE
+
+IMPROPER
+CT-N -C -O         10.5          180.0         2.0          Using general improper torsional angle  X- X- C- O, penalty score=  6.0)
+CX-O -C -O2        10.5          180.0         2.0          Same as X -O2-C -O2, penalty score= 44.8 (use general term))
+CA-CA-CA-HA         1.1          180.0         2.0          Using general improper torsional angle  X- X-CA-HA, penalty score=  6.0)
+CA-CA-CA-Cl         1.1          180.0         2.0          Using the default value
+
+NONBON
+
+
+

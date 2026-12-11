@@ -1,0 +1,9 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep DAL.prepin
+loadamberparams DAL_ff14SB.frcmod
+DAL = loadmol2 DAL_capped.mol2
+check DAL
+saveOff DAL DAL_capped.lib
+saveamberparm DAL DAL_test_ff14SB.prmtop DAL_test_ff14SB.inpcrd
+quit

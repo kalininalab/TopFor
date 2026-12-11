@@ -1,0 +1,81 @@
+
+
+=== CMD ===
+tleap -f DAL_test_ff14SB.leap.in
+=== STDOUT ===
+-I: Adding <AMBERHOME>/dat/leap/prep to search path.
+-I: Adding <AMBERHOME>/dat/leap/lib to search path.
+-I: Adding <AMBERHOME>/dat/leap/parm to search path.
+-I: Adding <AMBERHOME>/dat/leap/cmd to search path.
+-f: Source DAL_test_ff14SB.leap.in.
+
+Welcome to LEaP!
+(no leaprc in search path)
+Sourcing: ./DAL_test_ff14SB.leap.in
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/parm10.dat
+Reading title:
+PARM99 + frcmod.ff99SB + frcmod.parmbsc0 + OL3 for RNA
+Loading parameters: <AMBERHOME>/dat/leap/parm/frcmod.ff14SB
+Reading force field modification type file (frcmod)
+Reading title:
+ff14SB protein backbone and sidechain parameters
+Loading library: <AMBERHOME>/dat/leap/lib/amino12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminoct12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminont12.lib
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.gaff
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.gaff done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/gaff.dat
+Reading title:
+AMBER General Force Field for organic molecules (Version 1.81, May 2017)
+Loading Prep file: ./DAL.prepin
+Loading parameters: ./DAL_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading Mol2 file: ./DAL_capped.mol2
+Reading MOLECULE named DAL
+Checking 'DAL'....
+
+<AMBERHOME>/bin/teLeap: Warning!
+Close contact of 1.431 angstroms between nonbonded atoms OC6 and H03
+-------  .R<ACE 1>.A<OC6 4> and .R<ACE 1>.A<H03 14>
+Checking parameters for unit 'DAL'.
+Checking for bond parameters.
+Checking for angle parameters.
+check:  Warnings: 1
+Unit is OK.
+ Creating DAL_capped.lib
+Building topology.
+Building atom parameters.
+Checking Unit.
+Building topology.
+Building atom parameters.
+Building bond parameters.
+Building angle parameters.
+Building proper torsion parameters.
+Building improper torsion parameters.
+ total 4 improper torsions applied
+Building H-Bond parameters.
+Incorporating Non-Bonded adjustments.
+Not Marking per-residue atom chain types.
+Marking per-residue atom chain types.
+  (Residues lacking connect0/connect1 - 
+   these don't have chain types marked:
+
+	res	total affected
+
+	ACE	1
+  )
+ (no restraints)
+	Quit
+
+Exiting LEaP: Errors = 0; Warnings = 1; Notes = 0.
+
+=== STDERR ===
+
+=== RETURN CODE ===
+0

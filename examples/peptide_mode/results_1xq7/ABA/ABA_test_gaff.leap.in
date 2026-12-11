@@ -1,0 +1,8 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep ABA.prepin
+loadamberparams ABA_gaff.frcmod
+ABA = loadmol2 ABA_capped.mol2
+check ABA
+saveamberparm ABA ABA_test_gaff.prmtop ABA_test_gaff.inpcrd
+quit

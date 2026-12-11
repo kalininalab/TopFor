@@ -305,21 +305,93 @@ def write_prepgen_mc_file(
             path_names = [id_to_atom[i].name for i in path]
             mainchain_names = [n for n in path_names if n != head_name and n != tail_name]
 
-    # 3) If only one terminus is present, keep a conservative fallback so
-    #    prepgen still gets useful guidance.
+    # 3) For terminal residues, identify the backbone using connectivity.
+    #    N and C may exist even when they are not polymer HEAD/TAIL atoms.
     if not mainchain_names and (has_head or has_tail):
-        exclude_names: Set[str] = set()
-        if has_head and head_name:
-            exclude_names.add(head_name)
-        if has_tail and tail_name:
-            exclude_names.add(tail_name)
-        mainchain_names = _collect_backbone_candidates(central_atoms, exclude_names=exclude_names)
+        n_ids = name_to_ids.get("N", [])
+        c_ids = name_to_ids.get("C", [])
+
+        if infer_mainchain_from_connectivity and n_ids and c_ids:
+            path = _shortest_path(graph, n_ids[0], c_ids[0])
+
+            if path:
+                path_names = [id_to_atom[i].name for i in path]
+
+                mainchain_names = [
+                    name for name in path_names
+                    if not (has_head and name == head_name)
+                    and not (has_tail and name == tail_name)
+                ]
+
+        # Fallback for unusual residues without identifiable N-C backbone.
+        if not mainchain_names:
+            exclude_names: Set[str] = set()
+
+            if has_head and head_name:
+                exclude_names.add(head_name)
+
+            if has_tail and tail_name:
+                exclude_names.add(tail_name)
+
+            mainchain_names = _collect_backbone_candidates(
+                central_atoms,
+                exclude_names=exclude_names,
+            )
 
     # 4) Final fallback for carbocyclic / unusual residues.
     if not mainchain_names:
         anchor = _select_anchor_atom(central_atoms)
         if anchor:
             mainchain_names = [anchor]
+
+    # Orient automatically inferred N-terminal main chains
+    # from the distal atom toward the polymer tail.
+    # Stop at branches and rings rather than including unrelated atoms.
+    if not main_chain and has_tail and not has_head:
+        tail_id = name_to_ids[tail_name][0]
+
+        chain_ids = [
+            name_to_ids[n][0]
+            for n in mainchain_names
+            if n != tail_name
+        ]
+
+        chain_set = set(chain_ids)
+
+        # Preserve an existing connected path ending at the tail.
+        path_ids = chain_ids + [tail_id]
+
+        valid_path = bool(chain_ids) and all(
+            b in graph[a]
+            for a, b in zip(path_ids, path_ids[1:])
+        )
+
+        if not valid_path:
+            near_tail = graph[tail_id] & chain_set
+
+            if len(near_tail) == 1:
+                ordered_ids = []
+                visited = {tail_id}
+                current = next(iter(near_tail))
+
+                while current not in visited:
+                    ordered_ids.append(current)
+                    visited.add(current)
+
+                    candidates = (
+                        graph[current] & chain_set
+                    ) - visited
+
+                    if len(candidates) != 1:
+                        break
+
+                    current = next(iter(candidates))
+
+                if ordered_ids:
+                    mainchain_names = [
+                        id_to_atom[i].name
+                        for i in reversed(ordered_ids)
+                    ]
 
     mainchain_names = _dedupe_preserve_order(mainchain_names)
     omit_atom_names = _dedupe_preserve_order(omit_atom_names)

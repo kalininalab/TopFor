@@ -1,0 +1,9 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep ZCL.prepin
+loadamberparams ZCL_ff14SB.frcmod
+ZCL = loadmol2 ZCL_capped.mol2
+check ZCL
+saveOff ZCL ZCL_capped.lib
+saveamberparm ZCL ZCL_test_ff14SB.prmtop ZCL_test_ff14SB.inpcrd
+quit

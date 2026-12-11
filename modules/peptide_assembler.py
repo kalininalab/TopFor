@@ -34,11 +34,12 @@ Caveats
   force field.
 """
 from __future__ import annotations
-
+import re
 import shutil
 import subprocess
 from pathlib import Path
 from typing import Iterable
+from modules.antechamber_runner import validate_amber_topology
 
 
 def _run(cmd: list[str], cwd: Path, log_file: Path) -> bool:
@@ -64,6 +65,103 @@ def _mol2_to_pdb(mol2_path: Path, pdb_path: Path, log_file: Path) -> bool:
         log_file=log_file,
     )
 
+def _detect_head_to_tail_cyclization(mol2_path: Path) -> dict:
+    """
+    Detect head-to-tail cyclization from original MOL2 connectivity.
+
+    Returns:
+        {
+            "cyclic": bool,
+            "residue_names": list[str],
+            "reason": str,
+        }
+
+    Only recognizes a C(last residue)-N(first residue) bond.
+    """
+
+    lines = mol2_path.read_text().splitlines()
+
+    atoms = {}
+    bonds = []
+    residue_order = []
+    residue_names = {}
+
+    section = None
+
+    for line in lines:
+        if line.startswith("@<TRIPOS>"):
+            section = line.strip()
+            continue
+
+        if not line.strip():
+            continue
+
+        parts = line.split()
+
+        if section == "@<TRIPOS>ATOM":
+            if len(parts) < 8:
+                continue
+
+            atom_id = int(parts[0])
+            atom_name = parts[1]
+            residue_id = int(parts[6])
+            residue_name = parts[7]
+
+            atoms[atom_id] = (atom_name, residue_id)
+
+            if residue_id not in residue_names:
+                residue_order.append(residue_id)
+                residue_names[residue_id] = residue_name
+
+        elif section == "@<TRIPOS>BOND":
+            if len(parts) < 4:
+                continue
+
+            bonds.append((int(parts[1]), int(parts[2])))
+
+    if len(residue_order) < 3:
+        return {
+            "cyclic": False,
+            "residue_names": [
+                residue_names[r] for r in residue_order
+            ],
+            "reason": "Fewer than three residues",
+        }
+
+    first_residue = residue_order[0]
+    last_residue = residue_order[-1]
+
+    cyclic = False
+
+    for atom1, atom2 in bonds:
+        name1, res1 = atoms[atom1]
+        name2, res2 = atoms[atom2]
+
+        if (
+            res1 == last_residue
+            and name1 == "C"
+            and res2 == first_residue
+            and name2 == "N"
+        ) or (
+            res2 == last_residue
+            and name2 == "C"
+            and res1 == first_residue
+            and name1 == "N"
+        ):
+            cyclic = True
+            break
+
+    return {
+        "cyclic": cyclic,
+        "residue_names": [
+            residue_names[r] for r in residue_order
+        ],
+        "reason": (
+            "Head-to-tail cyclization detected"
+            if cyclic else
+            "No head-to-tail cyclization detected"
+        ),
+    }
 
 def _collect_residue_artifacts(
     out_base: Path,
@@ -71,11 +169,10 @@ def _collect_residue_artifacts(
     forcefield1: str,
     forcefield2: str,
 ) -> dict:
-    """For each resname, locate its .prepin and both .frcmod files."""
+    """Locate each residue's PREPIN and final hybrid FRCMOD."""
     prepins: list[Path] = []
     frcmods: list[Path] = []
     missing: list[str] = []
-
     for resname in resnames:
         residue_dir = out_base / resname
         if not residue_dir.is_dir():
@@ -83,18 +180,23 @@ def _collect_residue_artifacts(
             continue
 
         prepin = residue_dir / f"{resname}.prepin"
-        bb_frcmod = residue_dir / f"{resname}_{forcefield1}.frcmod"
-        sc_frcmod = residue_dir / f"{resname}_{forcefield2}.frcmod"
+        protein_ff_frcmod = residue_dir / f"{resname}_{forcefield1}.frcmod"
 
-        if not prepin.exists():
+        # Both production files must be present.
+        if (
+            not prepin.is_file()
+            or not protein_ff_frcmod.is_file()
+            or prepin.stat().st_size == 0
+            or protein_ff_frcmod.stat().st_size == 0
+        ):
             missing.append(resname)
             continue
 
         prepins.append(prepin)
-        if bb_frcmod.exists():
-            frcmods.append(bb_frcmod)
-        if sc_frcmod.exists():
-            frcmods.append(sc_frcmod)
+
+        # Load only the final protected hybrid FRCMOD.
+        # Raw protein and GAFF files are diagnostic outputs.
+        frcmods.append(protein_ff_frcmod)
 
     return {"prepins": prepins, "frcmods": frcmods, "missing": missing}
 
@@ -106,13 +208,14 @@ def assemble_peptide(
     *,
     forcefield1: str = "ff19SB",
     forcefield2: str = "gaff2",
+    charge_model: str = None,
     generate_gmx: bool = False,
 ) -> dict:
     """
     Generate prmtop / inpcrd (and optionally .top / .gro) for the
     full peptide.
 
-    Outputs land in <out_base>/peptide/.
+    Outputs land in <out_base>/peptide_amber_compatibility/.
 
     Returns
     -------
@@ -121,10 +224,10 @@ def assemble_peptide(
     """
     peptide_path = Path(peptide_input).resolve()
     out_base_p = Path(out_base).resolve()
-    asm_dir = out_base_p / "peptide"
+    asm_dir = out_base_p / "peptide_amber_compatibility"
     asm_dir.mkdir(parents=True, exist_ok=True)
 
-    log_file = asm_dir / "peptide_assembly.log"
+    log_file = asm_dir / "peptide_compatibility.log"
     log_file.write_text("", encoding="utf-8")
 
     failed_payload = {
@@ -154,24 +257,73 @@ def assemble_peptide(
         out_base_p, successful_resnames, forcefield1, forcefield2,
     )
 
+    if artifacts["missing"]:
+        return {
+            **failed_payload,
+            "reason": "Missing production PREPIN or hybrid FRCMOD",
+            "missing_residues": artifacts["missing"],
+        }
+
     # ---- 3) Build & run tleap ----
-    prmtop_out = asm_dir / "peptide.prmtop"
-    inpcrd_out = asm_dir / "peptide.inpcrd"
+    prmtop_out = asm_dir / "peptide_test.prmtop"
+    inpcrd_out = asm_dir / "peptide_test.inpcrd"
     leap_script = asm_dir / "peptide_leap.in"
 
+    leaprc_map = {
+        "ff14SB": "leaprc.protein.ff14SB",
+        "ff19SB": "leaprc.protein.ff19SB",
+    }
+
     lines: list[str] = []
-    lines.append(f"source leaprc.protein.{forcefield1}")
+    lines.append(f"source {leaprc_map[forcefield1]}")
     lines.append(f"source leaprc.{forcefield2}")
 
-    for frcmod in artifacts["frcmods"]:
-        lines.append(f"loadamberparams {frcmod.resolve()}")
+    # Load all ncAA residue templates first
     for prepin in artifacts["prepins"]:
         lines.append(f"loadamberprep {prepin.resolve()}")
 
-    lines.append(f"peptide = loadpdb {peptide_pdb.resolve()}")
+    # Load final protected hybrid FRCMOD files afterward
+    for frcmod in artifacts["frcmods"]:
+        lines.append(f"loadamberparams {frcmod.resolve()}")
+    if suffix == ".mol2":
+        cyclization = _detect_head_to_tail_cyclization(peptide_path)
+    else:
+        cyclization = {
+            "cyclic": False,
+            "residue_names": [],
+            "reason": "PDB input: cyclization not assessed",
+        }
+
+    if cyclization["cyclic"]:
+
+        residue_names = [
+            re.sub(r"\d+$", "", name)
+            for name in cyclization["residue_names"]
+        ]
+
+        sequence = " ".join(residue_names)
+
+        lines.append(f"seq = {{ {sequence} }}")
+
+        lines.append(
+            f"peptide = loadPDBusingSeq {peptide_pdb.resolve()} seq"
+        )
+
+        lines.append(
+            f"bond peptide.1.N peptide.{len(residue_names)}.C"
+        )
+
+    else:
+        lines.append(f"peptide = loadpdb {peptide_pdb.resolve()}")
+
+    lines.append("check peptide")
     lines.append(f"saveamberparm peptide {prmtop_out.name} {inpcrd_out.name}")
     lines.append("quit")
     leap_script.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    # Prevent stale topology files from masking LEaP failures.
+    prmtop_out.unlink(missing_ok=True)
+    inpcrd_out.unlink(missing_ok=True)
 
     if not _run(["tleap", "-f", leap_script.name], asm_dir, log_file):
         return {**failed_payload, "reason": "tleap failed during peptide assembly"}
@@ -179,6 +331,61 @@ def assemble_peptide(
     if not prmtop_out.exists() or not inpcrd_out.exists():
         return {**failed_payload,
                 "reason": "tleap finished but prmtop/inpcrd were not produced"}
+    # ---- 3b) Validate generated peptide topology ----
+    validation_report = asm_dir / "peptide_validation.txt"
+
+    # Read the polymer connection names used during parameterization.
+    residue_connections = {}
+
+    for prepin in artifacts["prepins"]:
+        mc_file = prepin.with_suffix(".mc")
+
+        if not mc_file.is_file():
+            raise FileNotFoundError(
+                f"Missing main-chain file: {mc_file}"
+            )
+
+        connection = {"head": None, "tail": None}
+
+        for line in mc_file.read_text().splitlines():
+            fields = line.split()
+
+            if len(fields) != 2:
+                continue
+
+            if fields[0] == "HEAD_NAME":
+                connection["head"] = fields[1]
+
+            elif fields[0] == "TAIL_NAME":
+                connection["tail"] = fields[1]
+
+        residue_connections[prepin.stem] = connection
+
+    validation_ok = validate_amber_topology(
+        prmtop_path=prmtop_out,
+        inpcrd_path=inpcrd_out,
+        report_path=validation_report,
+        mode="peptide",
+        forcefield1=forcefield1,
+        forcefield2=forcefield2,
+        charge_model=charge_model,
+        custom_resnames=successful_resnames,
+        cyclic=cyclization["cyclic"],
+        residue_connections=residue_connections,
+    )
+
+    print(
+        f"[Peptide] topology validation: "
+        f"{'PASS' if validation_ok else 'FAIL'}"
+    )
+    print(f"[Peptide] validation report: {validation_report}")
+
+    if not validation_ok:
+        return {
+            **failed_payload,
+            "reason": "Peptide topology validation failed",
+            "validation_report": str(validation_report),
+        }
 
     result: dict = {
         "status": "ok",
@@ -188,6 +395,7 @@ def assemble_peptide(
         "gro": None,
         "log": str(log_file),
         "missing_residues": artifacts["missing"],
+        "validation_report": str(validation_report),
     }
 
     # ---- 4) Optional GROMACS conversion ----

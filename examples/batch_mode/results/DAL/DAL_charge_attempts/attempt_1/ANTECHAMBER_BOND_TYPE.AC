@@ -1,0 +1,45 @@
+CHARGE      0.00 ( 0 )
+Formula: H12 C6 N2 O2 
+ATOM      1  HC1 ACE     1      38.195  44.324   7.231  0.112000         H
+ATOM      2  HC2 ACE     1      39.081  44.760   5.777  0.112000         H
+ATOM      3  HC3 ACE     1      39.933  44.072   7.152  0.112000         H
+ATOM      4  OC6 ACE     1      37.789  42.399   5.343 -0.568000       O.2
+ATOM      5  CC4 ACE     1      39.014  44.046   6.584 -0.366000       C.3
+ATOM      6  CC5 ACE     1      38.788  42.657   6.029  0.597000       C.2
+ATOM      7  N   DAL     2      39.648  41.727   6.273 -0.416000     N.pl3
+ATOM      8  CA  DAL     2      39.438  40.366   5.736  0.034000       C.3
+ATOM      9  C   DAL     2      39.841  39.387   6.866  0.597000       C.2
+ATOM     10  O   DAL     2      40.895  39.620   7.478 -0.568000       O.2
+ATOM     11  CB  DAL     2      37.973  40.191   5.367 -0.183000       C.3
+ATOM     12  H01 DAL     2      40.465  41.929   6.831  0.000000         H
+ATOM     13  H02 DAL     2      40.030  40.183   4.839  0.000000         H
+ATOM     14  H03 DAL     2      37.410  41.065   5.695  0.000000         H
+ATOM     15  H04 DAL     2      37.880  40.084   4.286  0.000000         H
+ATOM     16  H05 DAL     2      37.578  39.300   5.856  0.000000         H
+ATOM     17  NM1 NME     3      39.108  38.367   7.160 -0.416000     N.pl3
+ATOM     18  CM2 NME     3      39.512  37.466   8.226 -0.149000       C.3
+ATOM     19  HM3 NME     3      38.253  38.196   6.650  0.272000         H
+ATOM     20  HM4 NME     3      40.226  36.749   7.852  0.098000         H
+ATOM     21  HM5 NME     3      39.966  38.025   9.031  0.098000         H
+ATOM     22  HM6 NME     3      38.651  36.937   8.608  0.098000         H
+BOND    1    1    5    1    HC1  CC4
+BOND    2    2    5    1    HC2  CC4
+BOND    3    3    5    1    HC3  CC4
+BOND    4    5    6    1    CC4  CC5
+BOND    5    4    6    2    OC6  CC5
+BOND    6    6    7    1    CC5    N
+BOND    7    7    8    1      N   CA
+BOND    8    7   12    1      N  H01
+BOND    9    8    9    1     CA    C
+BOND   10    8   11    1     CA   CB
+BOND   11    8   13    1     CA  H02
+BOND   12    9   10    2      C    O
+BOND   13    9   17    1      C  NM1
+BOND   14   11   14    1     CB  H03
+BOND   15   11   15    1     CB  H04
+BOND   16   11   16    1     CB  H05
+BOND   17   17   18    1    NM1  CM2
+BOND   18   17   19    1    NM1  HM3
+BOND   19   18   20    1    CM2  HM4
+BOND   20   18   21    1    CM2  HM5
+BOND   21   18   22    1    CM2  HM6

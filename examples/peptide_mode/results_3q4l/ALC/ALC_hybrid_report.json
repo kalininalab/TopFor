@@ -1,0 +1,19 @@
+{
+  "protein_source": "<TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ALC/ALC_ff14SB_raw.frcmod",
+  "gaff_source": "<TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ALC/ALC_gaff.frcmod",
+  "native_parameter_database": "<AMBERHOME>/dat/leap/parm/parm10.dat",
+  "native_supplementary_database": "<AMBERHOME>/dat/leap/parm/frcmod.ff14SB",
+  "summary": {
+    "replaced_groups": 0,
+    "inherited_native_nonbon": 0,
+    "unresolved_groups": 0,
+    "removed_native_conflicts": 0,
+    "retained_native_equivalent": 0,
+    "retained_no_native": 0,
+    "retained_ambiguous": 0
+  },
+  "replacements": [],
+  "unresolved": [],
+  "native_improper_protection": [],
+  "native_nonbon_inheritance": []
+}

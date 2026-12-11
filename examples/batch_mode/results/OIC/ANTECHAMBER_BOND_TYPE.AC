@@ -1,0 +1,75 @@
+CHARGE      0.00 ( 0 )
+Formula: H20 C12 N2 O2 
+ATOM      1  HC2 ACE     1      11.410   3.362  18.654  0.068672        HC
+ATOM      2  OC6 ACE     1      14.541   2.848  19.428 -0.632128         O
+ATOM      3  HC5 ACE     1      12.755   3.956  17.691  0.068672        HC
+ATOM      4  CC3 ACE     1      13.326   2.653  19.289  0.665072         C
+ATOM      5  HC4 ACE     1      12.465   4.612  19.296  0.068672        HC
+ATOM      6  CC1 ACE     1      12.429   3.717  18.693 -0.167128        CT
+ATOM      7  N   OIC     2      12.817   1.527  19.658 -0.465828         N
+ATOM      8  CA  OIC     2      13.533   0.380  20.256  0.031672        CX
+ATOM      9  C   OIC     2      14.641  -0.139  19.336  0.653072         C
+ATOM     10  O   OIC     2      14.367  -0.279  18.124 -0.623128         O
+ATOM     11  CB  OIC     2      12.526  -0.694  20.689 -0.087428        CT
+ATOM     12  CG  OIC     2      11.219   0.066  20.672 -0.072728        CT
+ATOM     13  CD  OIC     2      11.394   1.118  19.569  0.110672        CT
+ATOM     14  C4  OIC     2       9.890  -0.702  20.677 -0.064428        CT
+ATOM     15  C5  OIC     2       9.362  -1.061  19.269 -0.080428        CT
+ATOM     16  C6  OIC     2       9.472   0.071  18.218 -0.074428        CT
+ATOM     17  C7  OIC     2      10.862   0.733  18.172 -0.087428        CT
+ATOM     18  H01 OIC     2      14.052   0.708  21.157  0.080672        H1
+ATOM     19  H02 OIC     2      12.756  -1.145  21.654  0.075672        HC
+ATOM     20  H03 OIC     2      12.509  -1.527  19.986  0.075672        HC
+ATOM     21  H04 OIC     2      11.061   0.509  21.655  0.046672        HC
+ATOM     22  H05 OIC     2      10.743   1.977  19.733  0.051672        H1
+ATOM     23  H06 OIC     2       9.149  -0.044  21.132  0.043672        HC
+ATOM     24  H07 OIC     2      10.031  -1.627  21.236  0.043672        HC
+ATOM     25  H08 OIC     2       8.297  -1.262  19.387  0.049672        HC
+ATOM     26  H09 OIC     2       9.927  -1.918  18.904  0.049672        HC
+ATOM     27  H10 OIC     2       8.759   0.844  18.503  0.042172        HC
+ATOM     28  H11 OIC     2       9.257  -0.348  17.235  0.042172        HC
+ATOM     29  H12 OIC     2      11.555   0.006  17.750  0.054172        HC
+ATOM     30  H13 OIC     2      10.798   1.635  17.564  0.054172        HC
+ATOM     31  NM1 NME     3      15.813  -0.422  19.794 -0.565928         N
+ATOM     32  CM2 NME     3      16.844  -0.913  18.896  0.078272        CT
+ATOM     33  HM3 NME     3      16.014  -0.302  20.777  0.340472         H
+ATOM     34  HM4 NME     3      16.729  -1.976  18.748  0.042005        H1
+ATOM     35  HM5 NME     3      16.770  -0.415  17.940  0.042005        H1
+ATOM     36  HM6 NME     3      17.821  -0.721  19.316  0.042005        H1
+BOND    1    2    4    2    OC6  CC3
+BOND    2    1    6    1    HC2  CC1
+BOND    3    3    6    1    HC5  CC1
+BOND    4    4    6    1    CC3  CC1
+BOND    5    5    6    1    HC4  CC1
+BOND    6    4    7    1    CC3    N
+BOND    7    7    8    1      N   CA
+BOND    8    7   13    1      N   CD
+BOND    9    8    9    1     CA    C
+BOND   10    8   11    1     CA   CB
+BOND   11    8   18    1     CA  H01
+BOND   12    9   10    2      C    O
+BOND   13    9   31    1      C  NM1
+BOND   14   11   12    1     CB   CG
+BOND   15   11   19    1     CB  H02
+BOND   16   11   20    1     CB  H03
+BOND   17   12   13    1     CG   CD
+BOND   18   12   14    1     CG   C4
+BOND   19   12   21    1     CG  H04
+BOND   20   13   17    1     CD   C7
+BOND   21   13   22    1     CD  H05
+BOND   22   14   15    1     C4   C5
+BOND   23   14   23    1     C4  H06
+BOND   24   14   24    1     C4  H07
+BOND   25   15   16    1     C5   C6
+BOND   26   15   25    1     C5  H08
+BOND   27   15   26    1     C5  H09
+BOND   28   16   17    1     C6   C7
+BOND   29   16   27    1     C6  H10
+BOND   30   16   28    1     C6  H11
+BOND   31   17   29    1     C7  H12
+BOND   32   17   30    1     C7  H13
+BOND   33   31   32    1    NM1  CM2
+BOND   34   31   33    1    NM1  HM3
+BOND   35   32   34    1    CM2  HM4
+BOND   36   32   35    1    CM2  HM5
+BOND   37   32   36    1    CM2  HM6

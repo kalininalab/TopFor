@@ -1,0 +1,9 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep MVA.prepin
+loadamberparams MVA_ff14SB.frcmod
+MVA = loadmol2 MVA_capped.mol2
+check MVA
+saveOff MVA MVA_capped.lib
+saveamberparm MVA MVA_test_ff14SB.prmtop MVA_test_ff14SB.inpcrd
+quit

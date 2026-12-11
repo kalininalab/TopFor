@@ -1,0 +1,69 @@
+{
+    "input_preparation": {
+        "status": "SUCCESS",
+        "time_seconds": 0.0
+    },
+    "capping": {
+        "status": "SUCCESS",
+        "time_seconds": 0.099
+    },
+    "charge_derivation": {
+        "status": "SUCCESS",
+        "time_seconds": 8.927
+    },
+    "preparation_total": {
+        "status": "SUCCESS",
+        "time_seconds": 9.0317
+    },
+    "ac_generation": {
+        "status": "SUCCESS",
+        "time_seconds": 0.039
+    },
+    "mc_generation": {
+        "status": "SUCCESS",
+        "time_seconds": 0.0
+    },
+    "prepin_generation": {
+        "status": "SUCCESS",
+        "time_seconds": 0.012
+    },
+    "frcmod_protein": {
+        "status": "SUCCESS",
+        "time_seconds": 0.017
+    },
+    "frcmod_gaff": {
+        "status": "SUCCESS",
+        "time_seconds": 0.033
+    },
+    "hybrid_generation": {
+        "status": "SUCCESS",
+        "time_seconds": 0.0019,
+        "replaced_groups": 0,
+        "inherited_native_nonbon": 0,
+        "unresolved_groups": 0,
+        "removed_native_conflicts": 1,
+        "retained_native_equivalent": 0,
+        "retained_no_native": 0,
+        "retained_ambiguous": 0
+    },
+    "topology_generation_protein": {
+        "status": "SUCCESS",
+        "time_seconds": 0.026
+    },
+    "topology_generation_gaff": {
+        "status": "SUCCESS",
+        "time_seconds": 0.02
+    },
+    "topology_generation": {
+        "status": "SUCCESS",
+        "time_seconds": 0.046
+    },
+    "amber_total": {
+        "status": "SUCCESS",
+        "time_seconds": 0.1513
+    },
+    "residue_total": {
+        "status": "SUCCESS",
+        "time_seconds": 9.183
+    }
+}

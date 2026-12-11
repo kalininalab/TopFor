@@ -1,0 +1,9 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep ALC.prepin
+loadamberparams ALC_ff14SB.frcmod
+ALC = loadmol2 ALC_capped.mol2
+check ALC
+saveOff ALC ALC_capped.lib
+saveamberparm ALC ALC_test_ff14SB.prmtop ALC_test_ff14SB.inpcrd
+quit

@@ -1,0 +1,19 @@
+@<TRIPOS>MOLECULE
+SAR
+5 4 1
+SMALL
+USER_CHARGES
+
+@<TRIPOS>ATOM
+     1 N         52.2730    41.9280    13.2780 N.am   1 SAR     -0.660200
+     2 CA        52.6630    43.3320    13.4370 C.3    1 SAR      0.201100
+     3 C         51.5130    44.2540    13.1060 C.2    1 SAR      0.569000
+     4 O         50.8920    44.9530    14.1480 O.2    1 SAR     -0.570000
+     5 CN        51.0420    41.5310    13.9940 C.3    1 SAR      0.060100
+@<TRIPOS>BOND
+     1    1    2 1
+     2    1    5 1
+     3    2    3 1
+     4    3    4 2
+@<TRIPOS>SUBSTRUCTURE
+1 SAR 1

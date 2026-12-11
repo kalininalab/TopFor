@@ -1,0 +1,8 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep MLE.prepin
+loadamberparams MLE_gaff.frcmod
+MLE = loadmol2 MLE_capped.mol2
+check MLE
+saveamberparm MLE MLE_test_gaff.prmtop MLE_test_gaff.inpcrd
+quit
