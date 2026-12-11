@@ -1,0 +1,151 @@
+
+
+=== CMD ===
+python <TOPFOR_ROOT>/modules/mol2_to_pdb.py <TOPFOR_ROOT>/examples/peptide_mode/1xq7_peptide.mol2 <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/peptide_amber_compatibility/peptide_input.pdb
+=== STDOUT ===
+Corrected atoms: 0
+Conversion successful: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/peptide_amber_compatibility/peptide_input.pdb
+
+=== STDERR ===
+
+=== RETURN CODE === 0
+
+
+=== CMD ===
+tleap -f peptide_leap.in
+=== STDOUT ===
+-I: Adding <AMBERHOME>/dat/leap/prep to search path.
+-I: Adding <AMBERHOME>/dat/leap/lib to search path.
+-I: Adding <AMBERHOME>/dat/leap/parm to search path.
+-I: Adding <AMBERHOME>/dat/leap/cmd to search path.
+-f: Source peptide_leap.in.
+
+Welcome to LEaP!
+(no leaprc in search path)
+Sourcing: ./peptide_leap.in
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.protein.ff14SB done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/parm10.dat
+Reading title:
+PARM99 + frcmod.ff99SB + frcmod.parmbsc0 + OL3 for RNA
+Loading parameters: <AMBERHOME>/dat/leap/parm/frcmod.ff14SB
+Reading force field modification type file (frcmod)
+Reading title:
+ff14SB protein backbone and sidechain parameters
+Loading library: <AMBERHOME>/dat/leap/lib/amino12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminoct12.lib
+Loading library: <AMBERHOME>/dat/leap/lib/aminont12.lib
+----- Source: <AMBERHOME>/dat/leap/cmd/leaprc.gaff
+----- Source of <AMBERHOME>/dat/leap/cmd/leaprc.gaff done
+Log file: ./leap.log
+Loading parameters: <AMBERHOME>/dat/leap/parm/gaff.dat
+Reading title:
+AMBER General Force Field for organic molecules (Version 1.81, May 2017)
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/ABA/ABA.prepin
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/BMT/BMT.prepin
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/DAL/DAL.prepin
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/MLE/MLE.prepin
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/MVA/MVA.prepin
+Loading Prep file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/SAR/SAR.prepin
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/ABA/ABA_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/BMT/BMT_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/DAL/DAL_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/MLE/MLE_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/MVA/MVA_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading parameters: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/SAR/SAR_ff14SB.frcmod
+Reading force field modification type file (frcmod)
+Reading title:
+TopFor selective hybrid parameters
+Loading PDB file: <TOPFOR_ROOT>/examples/peptide_mode/results_1xq7/peptide_amber_compatibility/peptide_input.pdb using sequence seq
+  matching pdb residues -> sequence template
+	res	pdb	template
+	1	DAL	DAL
+	2	MLE	MLE
+	3	MLE	MLE
+	4	MVA	MVA
+	5	BMT	BMT
+	6	ABA	ABA
+	7	SAR	SAR
+	8	MLE	MLE
+	9	VAL	VAL
+	10	MLE	MLE
+	11	ALA	ALA
+  total atoms in file: 85
+  Leap added 111 missing atoms according to residue templates:
+       111 H / lone pairs
+Checking 'peptide'....
+
+<AMBERHOME>/bin/teLeap: Warning!
+Close contact of 0.735 angstroms between nonbonded atoms H01 and C
+-------  .R<DAL 1>.A<H01 2> and .R<ALA 11>.A<C 9>
+
+<AMBERHOME>/bin/teLeap: Warning!
+Close contact of 1.436 angstroms between nonbonded atoms H01 and H05
+-------  .R<ABA 6>.A<H01 2> and .R<SAR 7>.A<H05 5>
+
+<AMBERHOME>/bin/teLeap: Warning!
+Close contact of 1.292 angstroms between nonbonded atoms HA and H13
+-------  .R<VAL 9>.A<HA 4> and .R<MLE 10>.A<H13 5>
+Checking parameters for unit 'peptide'.
+Checking for bond parameters.
+Checking for angle parameters.
+check:  Warnings: 3
+Unit is OK.
+Checking Unit.
+Building topology.
+Building atom parameters.
+Building bond parameters.
+Building angle parameters.
+Building proper torsion parameters.
+Building improper torsion parameters.
+old PREP-specified impropers:
+ <DAL 1>:  -M   CA   N    H01 
+ <DAL 1>:  CA   +M   C    O   
+ <MLE 2>:  -M   CN   N    CA  
+ <MLE 2>:  CA   +M   C    O   
+ <MLE 3>:  -M   CN   N    CA  
+ <MLE 3>:  CA   +M   C    O   
+ <MVA 4>:  -M   CN   N    CA  
+ <MVA 4>:  CA   +M   C    O   
+ <BMT 5>:  -M   CN   N    CA  
+ <BMT 5>:  CZ   CD2  CE   H10 
+ <BMT 5>:  CE   CH   CZ   H11 
+ <BMT 5>:  CA   +M   C    O   
+ <ABA 6>:  -M   CA   N    H01 
+ <ABA 6>:  CA   +M   C    O   
+ <SAR 7>:  -M   CN   N    CA  
+ <SAR 7>:  CA   +M   C    O   
+ <MLE 8>:  -M   CN   N    CA  
+ <MLE 8>:  CA   +M   C    O   
+ <MLE 10>:  -M   CN   N    CA  
+ <MLE 10>:  CA   +M   C    O   
+ total 24 improper torsions applied
+ 20 improper torsions in old prep form
+Building H-Bond parameters.
+Incorporating Non-Bonded adjustments.
+Not Marking per-residue atom chain types.
+Marking per-residue atom chain types.
+ (no restraints)
+	Quit
+
+Exiting LEaP: Errors = 0; Warnings = 3; Notes = 0.
+
+=== STDERR ===
+
+=== RETURN CODE === 0

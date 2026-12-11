@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Optional
 
@@ -60,7 +61,7 @@ class NonStandardAminoAcidProcessor:
     residue_map:
         Dict keyed by residue name. Values are dicts with optional keys
         ``head``, ``tail``, ``mainchain``, ``net_charge``, ``pre_head_type``,
-        ``post_tail_type``. See ``examples/residue_map.json``.
+        ``post_tail_type``. See the README for residue-map configuration.
     default_net_charge:
         Fallback net charge when nothing else specifies one.
     net_charge_override:
@@ -90,6 +91,7 @@ class NonStandardAminoAcidProcessor:
         self.default_net_charge = default_net_charge
         self.net_charge_override = net_charge_override
         self.output_base = Path(output_base).resolve()
+        self.timing_data = {}
 
         tm = str(terminal_mode or "none").strip().lower()
         if tm not in TERMINAL_CHOICES:
@@ -97,7 +99,33 @@ class NonStandardAminoAcidProcessor:
                 f"terminal_mode must be one of {TERMINAL_CHOICES}, got: {terminal_mode!r}"
             )
         self.terminal_mode = tm
+    def _timed_step(self, timing_resname, step_name, func, *args, **kwargs):
+        """Execute a processing step and record elapsed time and status."""
 
+        start = time.perf_counter()
+
+        try:
+            result = func(*args, **kwargs)
+
+        except Exception as exc:
+            elapsed = time.perf_counter() - start
+
+            self.timing_data.setdefault(timing_resname, {})[step_name] = {
+                "status": "FAILED",
+                "time_seconds": round(elapsed, 3),
+                "error": str(exc),
+            }
+
+            raise
+
+        elapsed = time.perf_counter() - start
+
+        self.timing_data.setdefault(timing_resname, {})[step_name] = {
+            "status": "SUCCESS",
+            "time_seconds": round(elapsed, 3),
+        }
+
+        return result
     # ------------------------------------------------------------------
     # Low-level helpers
     # ------------------------------------------------------------------
@@ -415,7 +443,10 @@ class NonStandardAminoAcidProcessor:
         verbatim; we just warn loudly if they leave the capped residue
         open-shell.
         """
-        if charge_source in {"map", "cli"}:
+        if (
+            charge_source in {"map", "cli"}
+            or charge_source.endswith("+terminal")
+        ):
             if electron_count_for_charge(capped_mol2_path, net_charge) % 2 != 0:
                 # Try protonation even for user-pinned charges, since the
                 # whole point of pinning is to assert the chemistry. If a
@@ -579,37 +610,92 @@ class NonStandardAminoAcidProcessor:
         resname: str,
         net_charge: int,
     ) -> dict[str, Any]:
-        cmd = [
-            "antechamber",
-            "-fi", "mol2",
-            "-i", str(capped_file),
-            "-bk", resname,
-            "-fo", "mol2",
-            "-o", str(charged_file),
-            "-c", self.charge_model,
-            "-at", "amber",
-            "-nc", str(net_charge),
-        ]
-        charge_result = self._run(cmd, cwd=charged_file.parent)
-        if charge_result.returncode != 0:
-            log_path = charged_file.parent / f"{resname}_charge.log"
+        import shutil
+
+        max_attempts = 5
+
+        capped_file = capped_file.resolve()
+        charged_file = charged_file.resolve()
+
+        attempt_root = charged_file.parent / f"{resname}_charge_attempts"
+        attempt_root.mkdir(parents=True, exist_ok=True)
+
+        for attempt in range(1, max_attempts + 1):
+
+            attempt_dir = attempt_root / f"attempt_{attempt}"
+            attempt_dir.mkdir(parents=True, exist_ok=True)
+
+            attempt_input = attempt_dir / "residue_capped.mol2"
+            attempt_output = attempt_dir / f"{resname}.mol2"
+
+            shutil.copy2(capped_file, attempt_input)
+
+            cmd = [
+                "antechamber",
+                "-fi", "mol2",
+                "-i", str(attempt_input),
+                "-bk", resname,
+                "-fo", "mol2",
+                "-o", str(attempt_output),
+                "-c", self.charge_model,
+                "-at", "amber",
+                "-nc", str(net_charge),
+            ]
+
+            # SQM convergence recovery
+            # Attempt 1: default automatic diagonalization
+            # Attempts 2-5: force dspevd (diag_routine=3)
+
+            sqm_diag_routine = 0 if attempt == 1 else 3
+
+            if attempt > 1 and self.charge_model in {"bcc", "abcg2"}:
+
+                sqm_keywords = (
+                    "qm_theory='AM1', grms_tol=0.0005, "
+                    "scfconv=1.d-10, diag_routine=3,"
+                )
+
+                cmd.extend(["-ek", sqm_keywords])
+            charge_result = self._run(cmd, cwd=attempt_dir)
+
+            log_path = attempt_dir / f"{resname}_charge.log"
+
             self._write_subprocess_log(
-                log_path, stage="ANTECHAMBER_CHARGE", cmd=cmd, result=charge_result,
-            )
-            raise RuntimeError(
-                f"antechamber charge assignment failed for {resname} (see {log_path})"
+                log_path,
+                stage=f"ANTECHAMBER_CHARGE_ATTEMPT_{attempt}",
+                cmd=cmd,
+                result=charge_result,
             )
 
-        return {
-            "charge_method": self.charge_model,
-            "charge_backend": "antechamber",
-            "net_charge": int(net_charge),
-            "files": {
-                "input_mol2": str(capped_file),
-                "output_mol2": str(charged_file),
-            },
-        }
+            if charge_result.returncode == 0 and attempt_output.is_file():
+                shutil.copy2(attempt_output, charged_file)
 
+                return {
+                    "charge_method": self.charge_model,
+                    "charge_backend": "antechamber",
+                    "net_charge": int(net_charge),
+                    "charge_attempts": attempt,
+                    "sqm_diag_routine": (
+                        sqm_diag_routine
+                        if self.charge_model in {"bcc", "abcg2"}
+                        else None
+                    ),
+                    "sqm_diag_fallback_used": (
+                        attempt > 1
+                        and self.charge_model in {"bcc", "abcg2"}
+                    ),
+                    "charge_max_attempts": max_attempts,
+                    "files": {
+                        "input_mol2": str(capped_file),
+                        "output_mol2": str(charged_file),
+                    },
+                }
+
+        raise RuntimeError(
+            f"antechamber charge assignment failed for {resname} "
+            f"after {max_attempts} attempts. "
+            f"See logs in {attempt_root}"
+        )
     def _assign_charges_with_resp(
         self,
         *,
@@ -658,18 +744,46 @@ class NonStandardAminoAcidProcessor:
         Returns ``(resname, [charged_mol2_path, ...])`` on success.
         Raises on failure (caller catches and records the failed resname).
         """
+        residue_start = time.perf_counter()
         resname = self._get_residue_name(str(input_path))
         residue_dir = self.output_base / resname
         residue_dir.mkdir(parents=True, exist_ok=True)
+        self.timing_data.setdefault(resname, {})["_preparation_start"] = residue_start
 
         cfg = self._get_residue_cfg(resname, input_path=input_path)
-        input_mol2 = self._prepare_input_mol2(input_path, residue_dir)
+        input_mol2 = self._timed_step(
+            resname,
+            "input_preparation",
+            self._prepare_input_mol2,
+            input_path,
+            residue_dir,
+        )
 
         net_charge, charge_source = self._resolve_input_net_charge(
             resname,
             str(input_mol2),
             cfg.get("split_meta", {}) or {},
         )
+
+        # Apply terminal charge correction to standalone and peptide residues.
+        # Peptide splitting already identifies the terminal positions.
+        split_meta = cfg.get("split_meta", {}) or {}
+        effective_terminal_mode = self.terminal_mode
+
+        if effective_terminal_mode == "none" and split_meta.get("source_input"):
+            if split_meta.get("is_n_terminal_like"):
+                if split_meta.get("has_free_n_terminal_amine"):
+                    effective_terminal_mode = "n"
+            elif split_meta.get("is_c_terminal_like"):
+                effective_terminal_mode = "c"
+
+        if (
+            effective_terminal_mode in {"n", "c"}
+            and charge_source not in {"map", "cli"}
+            and not charge_source.endswith("+terminal")
+        ):
+            net_charge += 1 if effective_terminal_mode == "n" else -1
+            charge_source += "+terminal"
 
         # NOTE: parity is NOT checked on the input MOL2. In peptide mode the
         # extraction leaves dangling peptide bonds, so an internal residue is
@@ -707,7 +821,17 @@ class NonStandardAminoAcidProcessor:
             # propagate into cfg so the consolidated meta JSON reflects it
             cfg["preserve_oxt"] = True
 
+        cap_start = time.perf_counter()
+
         cap_result = self._run(cap_cmd, cwd=residue_dir)
+
+        cap_elapsed = time.perf_counter() - cap_start
+
+        self.timing_data.setdefault(resname, {})["capping"] = {
+            "status": "SUCCESS" if cap_result.returncode == 0 else "FAILED",
+            "time_seconds": round(cap_elapsed, 3),
+        }
+
         if cap_result.returncode != 0:
             log_path = residue_dir / f"{resname}_capping.log"
             self._write_subprocess_log(
@@ -751,8 +875,11 @@ class NonStandardAminoAcidProcessor:
             print(f"[{resname}] warning: {w}")
 
         # ------ charge assignment ------
-        charged_file = residue_dir / f"{resname}.mol2"
-        charge_backend_meta = self._assign_charges(
+        charged_file = residue_dir / f"{resname}_capped.mol2"
+        charge_backend_meta = self._timed_step(
+            resname,
+            "charge_derivation",
+            self._assign_charges,
             capped_file=capped_file,
             charged_file=charged_file,
             resname=resname,
@@ -774,12 +901,56 @@ class NonStandardAminoAcidProcessor:
             charge_backend_meta=charge_backend_meta,
             input_mol2_for_inference=input_mol2,
         )
+        preparation_elapsed = time.perf_counter() - residue_start
+        self.timing_data.get(resname, {}).pop("_preparation_start", None)
 
+        self.timing_data.setdefault(resname, {})["preparation_total"] = {
+            "status": "SUCCESS",
+            "time_seconds": round(preparation_elapsed, 4),
+        }
+        timing_file = residue_dir / "residue_timing.json"
+
+        timing_file.write_text(
+            json.dumps(self.timing_data.get(resname, {}), indent=4),
+            encoding="utf-8",
+        )
         return resname, [str(charged_file)]
 
     # ------------------------------------------------------------------
     # Public top-level entry points
     # ------------------------------------------------------------------
+    def _save_failed_residue_timing(self, resname, exc):
+        """Save available timing data when residue preparation fails."""
+
+        residue_dir = self.output_base / resname
+        residue_dir.mkdir(parents=True, exist_ok=True)
+
+        timing_data = self.timing_data.setdefault(resname, {})
+
+        preparation_start = timing_data.pop("_preparation_start", None)
+
+        preparation_elapsed = (
+            time.perf_counter() - preparation_start
+            if preparation_start is not None
+            else None
+        )
+
+        timing_data["preparation_total"] = {
+            "status": "FAILED",
+            "time_seconds": (
+                round(preparation_elapsed, 4)
+                if preparation_elapsed is not None
+                else None
+            ),
+            "error": str(exc),
+        }
+
+        timing_file = residue_dir / "residue_timing.json"
+
+        timing_file.write_text(
+            json.dumps(timing_data, indent=4),
+            encoding="utf-8",
+        )
     def process_single_residue(self) -> tuple[list[str], list[str], list[tuple[str, str]]]:
         """
         Process the single input residue.
@@ -798,6 +969,9 @@ class NonStandardAminoAcidProcessor:
             return charged, [resname], []
         except Exception as exc:
             resname = self._get_residue_name(str(path))
+
+            self._save_failed_residue_timing(resname, exc)
+
             print(f"[FAILED] {resname}: {exc}")
             return [], [], [(resname, f"processor: {exc}")]
 
@@ -811,7 +985,27 @@ class NonStandardAminoAcidProcessor:
         split_dir = self.output_base / "_extracted_nonstandard_residues"
         split_dir.mkdir(parents=True, exist_ok=True)
 
-        extracted_paths = extract_nonstandard_residues(str(peptide_path), str(split_dir))
+        extraction_start = time.perf_counter()
+
+        extracted_paths = extract_nonstandard_residues(
+            str(peptide_path), str(split_dir)
+        )
+
+        extraction_elapsed = time.perf_counter() - extraction_start
+
+        extraction_timing = {
+            "peptide_extraction": {
+                "status": "SUCCESS",
+                "time_seconds": round(extraction_elapsed, 4),
+                "extracted_residues": len(extracted_paths),
+            }
+        }
+
+        (split_dir / "extraction_timing.json").write_text(
+            json.dumps(extraction_timing, indent=4),
+            encoding="utf-8",
+        )
+
 
         charged_files: list[str] = []
         successful: list[str] = []
@@ -824,6 +1018,9 @@ class NonStandardAminoAcidProcessor:
                 successful.append(resname)
             except Exception as exc:
                 resname = normalize_resname(Path(residue).stem)
+
+                self._save_failed_residue_timing(resname, exc)
+
                 print(f"[FAILED] {resname}: {exc}")
                 failed.append((resname, f"processor: {exc}"))
                 continue

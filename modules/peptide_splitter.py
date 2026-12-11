@@ -32,15 +32,40 @@ from .mol2_utils import (
     classify_residue_net_charge_from_full_mol2,
     normalize_resname,
 )
+# Standard AMBER residue templates (ff14SB libraries).
+# Includes internal residues, terminal variants, and caps.
 
 STANDARD_RESIDUES = {
-    "ALA", "ARG", "ASN", "ASP", "CYS",
-    "GLN", "GLU", "GLY", "HIS", "ILE",
-    "LEU", "LYS", "MET", "PHE", "PRO",
+    # Internal amino acids
+    "ALA", "ARG", "ASH", "ASN", "ASP",
+    "CYM", "CYS", "CYX", "GLH", "GLN",
+    "GLU", "GLY", "HYP", "ILE", "LEU",
+    "LYN", "LYS", "MET", "PHE", "PRO",
     "SER", "THR", "TRP", "TYR", "VAL",
+
+    # N-terminal residues and caps
+    "ACE",
+    "NALA", "NARG", "NASN", "NASP",
+    "NCYS", "NCYX", "NGLN", "NGLU",
+    "NGLY", "NILE", "NLEU", "NLYS",
+    "NMET", "NPHE", "NPRO", "NSER",
+    "NTHR", "NTRP", "NTYR", "NVAL",
+
+    # C-terminal residues and caps
+    "CALA", "CARG", "CASN", "CASP",
+    "CCYS", "CCYX", "CGLN", "CGLU",
+    "CGLY", "CHYP", "CILE", "CLEU",
+    "CLYS", "CMET", "CPHE", "CPRO",
+    "CSER", "CTHR", "CTRP", "CTYR",
+    "CVAL", "NME", "NHE",
 }
 
-HIS_VARIANTS = {"HID", "HIE", "HIP"}
+# Histidine protonation and terminal variants
+HIS_VARIANTS = {
+    "HIS", "HID", "HIE", "HIP",
+    "NHID", "NHIE", "NHIP",
+    "CHID", "CHIE", "CHIP",
+}
 
 
 @dataclass(frozen=True)
@@ -127,19 +152,42 @@ def _parse_bonds(lines: List[str]) -> List[BondRec]:
 
 
 def _guess_element(atom_name: str, atom_type: str) -> str:
-    at = "".join(ch for ch in str(atom_type or "") if ch.isalpha()).upper()
-    nm = "".join(ch for ch in str(atom_name or "") if ch.isalpha()).upper()
+    """
+    Infer chemical element from a MOL2 atom type.
 
-    for token in ("CL", "BR", "NA", "MG", "ZN", "FE", "CU", "MN", "CA"):
-        if at.startswith(token):
-            return token
-        if nm.startswith(token):
-            return token
+    Examples:
+        N.am -> N
+        N.3  -> N
+        C.2  -> C
+        C.3  -> C
+        O.2  -> O
+        Cl   -> CL
+        Br   -> BR
+        Na   -> NA
+        Ca   -> CA
+    """
 
-    if at:
-        return at[0]
-    if nm:
-        return nm[0]
+    atom_type = str(atom_type or "").strip()
+    atom_name = str(atom_name or "").strip()
+
+    # MOL2/SYBYL atom types contain the element before the dot.
+    if atom_type:
+        element = atom_type.split(".")[0]
+
+        known_elements = {
+            "H", "C", "N", "O", "S", "P", "F",
+            "CL", "BR", "I", "NA", "MG",
+            "ZN", "FE", "CU", "MN", "CA",
+            "SI", "B", "SE",
+        }
+
+        if element.upper() in known_elements:
+            return element.upper()
+
+    # Fallback for unrecognized atom types.
+    if atom_name:
+        return atom_name[0].upper()
+
     return "C"
 
 
@@ -261,15 +309,6 @@ def _infer_polymer_connection_atoms(
         central_elem = _guess_element(central_atom.name, central_atom.atom_type)
         external_elem = _guess_element(external_atom.name, external_atom.atom_type)
 
-        external_bonds.append(
-            {
-                "central_atom": central_atom.name,
-                "central_subst": normalize_resname(central_atom.subst_name),
-                "external_atom": external_atom.name,
-                "external_subst": normalize_resname(external_atom.subst_name),
-                "bond_type": bond.bond_type,
-            }
-        )
 
         if central_elem == "N" and external_elem == "C":
             head_candidates.append(
@@ -319,6 +358,57 @@ def _infer_main_chain(
 def _has_oxt(residue_atoms: List[AtomRec]) -> bool:
     """Detect whether the residue carries an OXT atom (terminal carboxylate)."""
     return any(a.name.strip().upper() == "OXT" for a in residue_atoms)
+
+
+def _has_free_n_terminal_amine(
+    residue_atoms, tail_name, all_bonds
+):
+    """Detect a free alpha-amino group independently of atom names."""
+    if not tail_name:
+        return False
+
+    by_id = {a.atom_id: a for a in residue_atoms}
+    graph = _build_graph(all_bonds)
+
+    def element(atom):
+        return _guess_element(atom.name, atom.atom_type)
+
+    tail = next(
+        (a for a in residue_atoms if a.name == tail_name), None
+    )
+    if tail is None:
+        return False
+
+    for ca_id in graph.get(tail.atom_id, set()):
+        ca = by_id.get(ca_id)
+        if ca is None or element(ca) != "C":
+            continue
+
+        if _is_carbonyl_like(ca, set(by_id), by_id, graph):
+            continue
+
+        for n_id in graph.get(ca_id, set()):
+            n = by_id.get(n_id)
+            if n is None or element(n) != "N":
+                continue
+
+            if n.atom_type.lower() in {"n.am", "n.ar", "n.2"}:
+                continue
+
+            # Exclude nitrogen atoms attached to an acyl carbon.
+            acylated = any(
+                element(by_id[c_id]) == "C"
+                and _is_carbonyl_like(
+                    by_id[c_id], set(by_id), by_id, graph
+                )
+                for c_id in graph.get(n_id, set())
+                if c_id in by_id and c_id != ca_id
+            )
+
+            if not acylated:
+                return True
+
+    return False
 
 
 def _has_n_terminal_protons(residue_atoms: List[AtomRec],
@@ -484,6 +574,12 @@ def extract_nonstandard_residues_from_mol2(input_mol2: str, output_dir: str) -> 
             "topology": topology,
             "has_oxt": has_oxt_atom,
             "has_n_terminal_protons": has_n_term_protons,
+            "has_free_n_terminal_amine": (
+                is_n_terminal_like
+                and _has_free_n_terminal_amine(
+                    residue_atoms, tail_name, bonds
+                )
+            ),
             "preserve_oxt": preserve_oxt,
             "skip_head_cap": skip_head_cap,
             "skip_tail_cap": skip_tail_cap,

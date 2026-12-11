@@ -1,0 +1,10 @@
+{
+    "mode": "Peptide",
+    "charge_method": "bcc",
+    "successful_residues": [
+        "ALC",
+        "ZCL"
+    ],
+    "failed_residues": [],
+    "total_execution_time_seconds": 23.764
+}

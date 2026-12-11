@@ -426,6 +426,57 @@ def _carboxyl_group_charge_from_carbon(
     return None
 
 
+
+def _is_neutral_nitro_group(
+    atom: AtomRec,
+    by_id: Dict[int, AtomRec],
+    nbrs: Dict[int, List[Tuple[int, BondRec]]],
+) -> bool:
+    """Recognize a carbon-bound nitro group with net charge zero."""
+
+    if _element_upper(atom) != "N":
+        return False
+
+    neighbors = nbrs.get(atom.atom_id, [])
+
+    if len(neighbors) != 3:
+        return False
+
+    oxygens = []
+    carbons = []
+
+    for nid, bond in neighbors:
+        neighbor = by_id[nid]
+        element = _element_upper(neighbor)
+        order = _bond_order_value(bond.btype)
+
+        if element == "O":
+            # Nitro oxygens must be terminal and non-protonated.
+            if len(nbrs.get(nid, [])) != 1:
+                return False
+            oxygens.append(order)
+
+        elif element == "C":
+            carbons.append(order)
+
+        else:
+            return False
+
+    if len(oxygens) != 2 or len(carbons) != 1:
+        return False
+
+    if abs(carbons[0] - 1.0) > 1e-6:
+        return False
+
+    orders = tuple(sorted(oxygens))
+
+    return orders in (
+        (1.0, 2.0),
+        (2.0, 2.0),
+        (1.5, 1.5),
+    )
+
+
 def _nitrogen_formal_charge(
     atom: AtomRec,
     by_id: Dict[int, AtomRec],
@@ -438,6 +489,12 @@ def _nitrogen_formal_charge(
     neigh = _neighbor_atoms(atom.atom_id, by_id, nbrs)
     heavy = [n for n in neigh if not _is_hydrogen(n)]
     bond_order_sum = sum(_bond_order_value(b.btype) for _, b in nbrs.get(atom.atom_id, []))
+
+    # Nitro nitrogen is formally positive in a charge-separated
+    # representation, but the complete nitro group is neutral.
+    # Do not count it as an ammonium contribution.
+    if _is_neutral_nitro_group(atom, by_id, nbrs):
+        return 0
 
     if _is_amide_n(atom.atom_id, by_id, nbrs):
         return 0
@@ -854,21 +911,20 @@ def _select_basic_n_to_protonate(
     bonds: List[BondRec],
 ) -> Optional[AtomRec]:
     """
-    Pick the most chemically-reasonable basic N to protonate, applying the
-    priority order:
-        0. Terminal guanidinium N - bonded only to the guanidinium C, no
-           other heavy-atom neighbour (Arg NH1 / NH2). This is where the
-           +1 form differs from neutral guanidine; protonating here yields
-           the symmetric -C(NH2)2+ ion that AMBER parameterises.
-        1. Primary amine - exactly one heavy-atom neighbour (a C), 1-2 Hs
-           (Lys NZ, N-terminal -NH2 -> -NH3+).
-        2. Other basic N with room for an H (secondary amine).
-        4. Interior guanidinium N - bonded to two heavy atoms (Arg NE).
-           Same H count in neutral and +1 forms, so protonating here
-           creates a non-canonical -NH2- that parmchk2 cannot type.
+    Select a chemically plausible nitrogen protonation site.
 
-    Amide N's (N bonded to a C that has a C=O) are skipped - they should
-    not be protonated to NH2+.
+    Priority:
+        0. Terminal guanidinium nitrogen.
+        1. Primary aliphatic amine.
+        2. Secondary or tertiary aliphatic amine.
+        3. Pyridine-like aromatic nitrogen.
+        4. Other potentially basic nitrogen.
+        5. Interior guanidinium nitrogen.
+
+    Amide nitrogens, saturated ammonium nitrogens and aromatic
+    nitrogens already bearing hydrogen are excluded.
+
+    This is a connectivity-based heuristic, not a pKa predictor.
     """
     by_id = {a.atom_id: a for a in atoms}
     nbrs = _build_neighbor_bonds(bonds)
@@ -878,43 +934,117 @@ def _select_basic_n_to_protonate(
     )
 
     candidates: List[Tuple[int, int, AtomRec]] = []
-    # (priority, current_h_count, atom)
 
     for atom in atoms:
+
         if _element_upper(atom) != "N":
             continue
+
         if _is_amide_n(atom.atom_id, by_id, nbrs):
             continue
 
         neighbor_pairs = nbrs.get(atom.atom_id, [])
+
         if len(neighbor_pairs) >= 4:
             continue
 
         neighbor_ids = [nid for nid, _ in neighbor_pairs]
-        h_count = sum(1 for nid in neighbor_ids if _is_hydrogen(by_id[nid]))
-        heavy_neighbors = [nid for nid in neighbor_ids if not _is_hydrogen(by_id[nid])]
-        c_neighbors = [nid for nid in heavy_neighbors if _element_upper(by_id[nid]) == "C"]
+
+        h_count = sum(
+            1 for nid in neighbor_ids
+            if _is_hydrogen(by_id[nid])
+        )
+
+        heavy_neighbors = [
+            nid for nid in neighbor_ids
+            if not _is_hydrogen(by_id[nid])
+        ]
+
+        c_neighbors = [
+            nid for nid in heavy_neighbors
+            if _element_upper(by_id[nid]) == "C"
+        ]
+
         if not c_neighbors or h_count >= 3:
             continue
 
-        is_guanidinium = any(cid in guanidinium_C_ids for cid in c_neighbors)
+        atom_type = atom.atype.strip().lower()
+
+        heavy_bond_types = [
+            bond.btype.strip().lower()
+            for nid, bond in neighbor_pairs
+            if not _is_hydrogen(by_id[nid])
+        ]
+
+        is_aromatic = (
+            atom_type == "n.ar"
+            or "ar" in heavy_bond_types
+            or (
+                len(heavy_neighbors) == 2
+                and all(
+                    by_id[nid].atype.strip().lower()
+                    in {"c.ar", "ca"}
+                    for nid in heavy_neighbors
+                )
+                and "2" in heavy_bond_types
+            )
+        )
+
+        is_guanidinium = any(
+            cid in guanidinium_C_ids
+            for cid in c_neighbors
+        )
+
         is_terminal = len(heavy_neighbors) == 1
 
+        is_aliphatic_amine = (
+            not is_aromatic
+            and len(c_neighbors) == len(heavy_neighbors)
+            and all(
+                bt in {"1", "1.0"}
+                for bt in heavy_bond_types
+            )
+            and len(heavy_neighbors) + h_count == 3
+        )
+
+        # Avoid protonating pyrrole-like or already
+        # protonated aromatic nitrogen atoms.
+        if is_aromatic and h_count > 0:
+            continue
+
+        # Exclude aromatic N with three heavy neighbours.
+        if is_aromatic and len(heavy_neighbors) != 2:
+            continue
+
         if is_guanidinium and is_terminal:
-            priority = 0           # Arg NH1 / NH2 - canonical protonation site
-        elif is_terminal and len(c_neighbors) == 1:
-            priority = 1           # Lys NZ, N-terminal -NH2
+            priority = 0
+
         elif is_guanidinium:
-            priority = 4           # Arg NE - H count doesn't change for +1
+            priority = 5
+
+        elif is_aliphatic_amine and is_terminal:
+            priority = 1
+
+        elif is_aliphatic_amine:
+            priority = 2
+
+        elif is_aromatic:
+            priority = 3
+
         else:
-            priority = 2           # secondary amine
+            # Unknown nitrogen chemistry: do not automatically
+            # add a proton based solely on electron parity.
+            continue
 
         candidates.append((priority, h_count, atom))
 
     if not candidates:
         return None
 
-    candidates.sort(key=lambda t: (t[0], t[1], t[2].atom_id))
+    candidates.sort(
+        key=lambda t: (t[0], t[1], t[2].atom_id)
+    )
+
     return candidates[0][2]
 
 
@@ -1146,9 +1276,49 @@ def validate_molecule(
     if not atoms:
         raise ValueError(f"No atoms found in {mol2_path}")
 
-    atom_names = [a.name.strip() for a in atoms]
-    if len(atom_names) != len(set(atom_names)):
-        warnings.append("Duplicate atom names detected in MOL2.")
+    # Atom names must be unique within each MOL2 substructure.
+    # Do not rename atoms automatically, since the original names
+    # must remain consistent with PREPIN and peptide assembly files.
+    atom_groups = {}
+    in_atoms = False
+
+    with open(mol2_path, "r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            s = line.strip()
+
+            if s.startswith("@<TRIPOS>"):
+                in_atoms = s == "@<TRIPOS>ATOM"
+                continue
+
+            if not in_atoms or not s:
+                continue
+
+            fields = s.split()
+            if len(fields) < 8:
+                continue
+
+            atom_id = int(fields[0])
+            atom_name = fields[1].strip()
+            subst_id = int(fields[6])
+            subst_name = fields[7]
+
+            key = (subst_id, subst_name, atom_name)
+            atom_groups.setdefault(key, []).append(atom_id)
+
+    duplicates = [
+        f"{subst_name} (substructure {subst_id}): "
+        f"{name} [atom IDs: {', '.join(map(str, ids))}]"
+        for (subst_id, subst_name, name), ids in atom_groups.items()
+        if len(ids) > 1
+    ]
+
+    if duplicates:
+        raise ValueError(
+            "Duplicate atom names detected in MOL2: "
+            + "; ".join(duplicates)
+            + ". Please assign unique atom names within each residue "
+              "before running TopFor."
+        )
 
     long_names = [a.name for a in atoms if len(a.name.strip()) > 4]
     if long_names:

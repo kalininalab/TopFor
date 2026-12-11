@@ -1,0 +1,39 @@
+============================================================
+TopFor AMBER Topology Validation
+============================================================
+
+Mode                      : peptide
+Protein force field       : ff14SB
+General force field       : gaff
+Charge model              : bcc
+
+Total residues            : 6
+Standard residues         : 4
+Nonstandard residues      : 2
+Total atoms               : 101
+Total charge              : -2.0000
+
+Residue composition:
+    1  ACE
+    2  GLN
+    3  ALC
+    4  ASP
+    5  LEU
+    6  ZCL
+
+Peptide topology          : linear
+Expected peptide bonds    : 5
+Observed correct bonds    : 5
+Missing peptide bonds     : 0
+Additional/incorrect bonds: 0
+Head-to-tail closure      : NOT EXPECTED
+
+Inter-residue connections:
+    1 ACE (C) --   2 GLN (N)
+    2 GLN (C) --   3 ALC (N)
+    3 ALC (C) --   4 ASP (N)
+    4 ASP (C) --   5 LEU (N)
+    5 LEU (C) --   6 ZCL (N)
+
+Topology validation       : PASS
+============================================================

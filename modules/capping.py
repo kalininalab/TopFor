@@ -30,8 +30,8 @@ charges, so a carboxylate O can silently pick up an H and turn a COO-
 side chain into a neutral COOH. When the resulting electron count is odd
 for the declared net charge, this script finds carboxylate -OH groups
 (an O bonded to an H AND to a C that also has another O neighbour) and
-strips an H from one of them, restoring the deprotonated state. This is
-exactly the behaviour you want for Asp / Glu (-1) at physiological pH.
+strips an H from one of them, restoring the deprotonated state. This correction is intended to restore the deprotonated carboxylate
+state for residues such as Asp and Glu.
 
 The script writes:
     * ``residue_capped.mol2`` - the capped (or uncapped) MOL2.
@@ -272,6 +272,110 @@ def _parse_cli(argv: list[str]) -> argparse.Namespace:
 # ----------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------
+
+def _prepare_nitro_groups(selection: str):
+    """Normalize carbon-bound nitro groups before hydrogen addition."""
+
+    cmd = pymol.cmd
+    model = cmd.get_model(selection)
+
+    atoms = model.atom
+    neighbors = {i: [] for i in range(len(atoms))}
+
+    for bond in model.bond:
+        i, j = bond.index
+        neighbors[i].append((j, bond.order))
+        neighbors[j].append((i, bond.order))
+
+    groups = []
+
+    for i, atom in enumerate(atoms):
+
+        if atom.symbol.upper() != "N":
+            continue
+
+        adjacent = neighbors[i]
+
+        if len(adjacent) != 3:
+            continue
+
+        oxygens = [
+            (j, order)
+            for j, order in adjacent
+            if atoms[j].symbol.upper() == "O"
+        ]
+
+        carbons = [
+            (j, order)
+            for j, order in adjacent
+            if atoms[j].symbol.upper() == "C"
+        ]
+
+        if len(oxygens) != 2 or len(carbons) != 1:
+            continue
+
+        if carbons[0][1] != 1:
+            continue
+
+        if any(len(neighbors[j]) != 1 for j, _ in oxygens):
+            continue
+
+        orders = tuple(sorted(order for _, order in oxygens))
+
+        if orders not in ((1, 2), (2, 2), (4, 4)):
+            continue
+
+        # Preserve an existing single/double bond assignment.
+        # Otherwise, use a deterministic atom-index ordering.
+        oxygens.sort(
+            key=lambda item: (item[1], atoms[item[0]].index)
+        )
+
+        single_o = atoms[oxygens[0][0]]
+        double_o = atoms[oxygens[1][0]]
+
+        n_sel = f"({selection}) and index {atom.index}"
+        o1_sel = f"({selection}) and index {single_o.index}"
+        o2_sel = f"({selection}) and index {double_o.index}"
+
+
+        cmd.unbond(n_sel, o1_sel)
+        cmd.unbond(n_sel, o2_sel)
+
+        cmd.bond(n_sel, o1_sel, order=1)
+        cmd.bond(n_sel, o2_sel, order=2)
+
+        cmd.alter(n_sel, "formal_charge = 1")
+        cmd.alter(o1_sel, "formal_charge = -1")
+        cmd.alter(o2_sel, "formal_charge = 0")
+
+        groups.append((n_sel, o1_sel, o2_sel))
+
+        print(
+            f"Nitro group normalized: "
+            f"{atom.name}, {single_o.name}, {double_o.name}"
+        )
+
+    return groups
+
+
+def _validate_nitro_hydrogens(groups):
+    """Reject unintended protonation of normalized nitro groups."""
+
+    for group in groups:
+        for selection in group:
+
+            count = pymol.cmd.count_atoms(
+                f"(neighbor ({selection})) and elem H"
+            )
+
+            if count:
+                raise RuntimeError(
+                    "Unexpected hydrogen attached to nitro group: "
+                    + selection
+                )
+
+
 def main() -> int:
     if pymol is None:
         print("ERROR: PyMOL is not available in this Python environment. "
@@ -337,7 +441,11 @@ def main() -> int:
             _safe_unique_rename("resn NME", "NM")
             applied_caps.append("NME")
 
+    nitro_groups = _prepare_nitro_groups("prot")
+
     pymol.cmd.h_add("prot")
+
+    _validate_nitro_hydrogens(nitro_groups)
 
     # ----- charge-aware carboxylate deprotonation -----
     # PyMOL's h_add does not respect MOL2 formal charges, so a carboxylate O

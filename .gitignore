@@ -1,2 +1,9 @@
 __pycache__/
 *.pyc
+
+# Development backups
+*.bak
+*.bak_*
+*.backup_*
+modules_backup_*/
+*~

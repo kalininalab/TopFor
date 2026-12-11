@@ -53,9 +53,10 @@ cat > "$DEACTIVATE_DIR/topfor_env_vars.sh" << 'EOF'
 unset AMBERHOME
 EOF
 
-# Apply immediately for this session
+# Apply within this script for dependency checks
 export AMBERHOME="$CONDA_PREFIX"
-ok "AMBERHOME set to $AMBERHOME (will auto-set on future activations)"
+ok "AMBERHOME set for setup checks: $AMBERHOME"
+echo "  Reactivate the conda environment to apply AMBERHOME in your shell."
 
 # ── 2. Verify required tools (always needed) ────────────────
 echo -e "\n${BLD}Checking required tools:${RST}"
@@ -64,9 +65,7 @@ check_exe() {
     local name="$1"
     local purpose="$2"
     if command -v "$name" &>/dev/null; then
-        local ver
-        ver=$("$name" --version 2>&1 | head -1 || true)
-        ok "$name  –  $purpose  ($ver)"
+        ok "$name  –  $purpose  ($(command -v "$name"))"
     else
         fail "$name  –  $purpose  NOT FOUND"
     fi
@@ -84,6 +83,13 @@ if python -c "import pymol" &>/dev/null 2>&1; then
     ok "pymol  –  residue capping + PDB→MOL2 conversion  ($PYMOL_VER)"
 else
     fail "pymol  –  residue capping + PDB→MOL2 conversion  NOT importable"
+fi
+
+# ParmEd – required for hybrid parameter generation
+if python -c "from parmed.amber import AmberParameterSet" &>/dev/null; then
+    ok "parmed  –  native parameter parsing and hybrid generation"
+else
+    fail "parmed  –  NOT importable"
 fi
 
 # pexpect – needed for RESP; warn rather than fail if absent
@@ -123,7 +129,8 @@ check_resp_exe "NSAA_MULTIWFN_EXE"  "Multiwfn_noGUI" "RESP electrostatic-potenti
 # ── 4. Parameter file sanity check ──────────────────────────
 echo -e "\n${BLD}Checking AMBER parameter files:${RST}"
 
-for parm in parm19.dat parm10.dat gaff2.dat gaff.dat; do
+for parm in parm19.dat parm10.dat gaff2.dat gaff.dat \
+            frcmod.ff14SB frcmod.ff19SB; do
     PARM_PATH="$AMBERHOME/dat/leap/parm/$parm"
     if [[ -f "$PARM_PATH" ]]; then
         ok "$parm"
@@ -149,3 +156,10 @@ echo -e "${YLW}RESP pathway (--charge resp):${RST}"
 echo "  Requires ORCA and Multiwfn, which must be installed manually."
 echo "  See environment.yml for download links and env-var instructions."
 echo ""
+
+# Return a nonzero exit status if required checks failed
+if [[ $ERRORS -ne 0 ]]; then
+    exit 1
+fi
+
+exit 0

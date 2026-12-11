@@ -1,0 +1,56 @@
+CHARGE     -1.00 ( -1 )
+Formula: H10 C11 N1 O3 Cl2 
+ATOM      1  HC4 ACE     1      -9.115  11.522  30.020  0.053293        HC
+ATOM      2  CC5 ACE     1      -9.053  13.464  30.916  0.642026         C
+ATOM      3  HC2 ACE     1      -7.875  11.709  31.251  0.053293        HC
+ATOM      4  OC1 ACE     1      -8.395  14.380  31.426 -0.659174         O
+ATOM      5  HC3 ACE     1      -7.656  12.435  29.665  0.053293        HC
+ATOM      6  CC6 ACE     1      -8.379  12.198  30.431 -0.176174        CT
+ATOM      7  N   ZCL     2     -10.331  13.589  30.796 -0.505974         N
+ATOM      8  CA  ZCL     2     -11.007  14.833  31.271 -0.064374        CX
+ATOM      9  C   ZCL     2     -12.356  14.343  31.982  0.908526         C
+ATOM     10  O   ZCL     2     -13.391  14.104  31.274 -0.824874        O
+ATOM     11  CB  ZCL     2     -11.091  16.085  30.288 -0.042174        CT
+ATOM     12  CG  ZCL     2      -9.672  16.291  29.799 -0.028374        CA
+ATOM     13  CD1 ZCL     2      -9.347  15.682  28.574 -0.138074        CA
+ATOM     14  CD2 ZCL     2      -8.663  17.020  30.494 -0.114074        CA
+ATOM     15  CE1 ZCL     2      -8.088  15.803  28.089  0.016326        CA
+ATOM     16  CE2 ZCL     2      -7.347  17.172  29.984 -0.119074        CA
+ATOM     17  CZ  ZCL     2      -7.057  16.515  28.746 -0.003674        CA
+ATOM     18  OXT ZCL     2     -12.339  14.160  33.254 -0.824874        O2
+ATOM     19  ClE1ZCL     2      -7.803  15.045  26.635 -0.112474        Cl
+ATOM     20  ClZ ZCL     2      -5.507  16.525  27.966 -0.113474        Cl
+ATOM     21  H01 ZCL     2     -10.875  12.846  30.381  0.315426         H
+ATOM     22  H02 ZCL     2     -10.364  15.347  31.985  0.071626        H1
+ATOM     23  H03 ZCL     2     -11.487  16.971  30.784  0.070126        HC
+ATOM     24  H04 ZCL     2     -11.759  15.874  29.453  0.070126        HC
+ATOM     25  H05 ZCL     2     -10.099  15.119  28.021  0.144926        HA
+ATOM     26  H06 ZCL     2      -8.911  17.477  31.452  0.185926        HA
+ATOM     27  H07 ZCL     2      -6.594  17.760  30.509  0.141926        HA
+BOND    1    2    4    2    CC5  OC1
+BOND    2    1    6    1    HC4  CC6
+BOND    3    2    6    1    CC5  CC6
+BOND    4    3    6    1    HC2  CC6
+BOND    5    5    6    1    HC3  CC6
+BOND    6    2    7    1    CC5    N
+BOND    7    7    8    1      N   CA
+BOND    8    7   21    1      N  H01
+BOND    9    8    9    1     CA    C
+BOND   10    8   11    1     CA   CB
+BOND   11    8   22    1     CA  H02
+BOND   12    9   10    9      C    O
+BOND   13    9   18    9      C  OXT
+BOND   14   11   12    1     CB   CG
+BOND   15   11   23    1     CB  H03
+BOND   16   11   24    1     CB  H04
+BOND   17   12   13    7     CG  CD1
+BOND   18   12   14    8     CG  CD2
+BOND   19   13   15    8    CD1  CE1
+BOND   20   13   25    1    CD1  H05
+BOND   21   14   16    7    CD2  CE2
+BOND   22   14   26    1    CD2  H06
+BOND   23   15   17    7    CE1   CZ
+BOND   24   15   19    1    CE1 ClE1
+BOND   25   16   17    8    CE2   CZ
+BOND   26   16   27    1    CE2  H07
+BOND   27   17   20    1     CZ  ClZ

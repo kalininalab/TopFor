@@ -1,8 +1,8 @@
 """
-nsaa_paramgen.modules
+TopFor.modules
 =====================
 
-Internal modules for the NSAA (Non-Standard Amino Acid) parameter generation tool.
+Internal modules for TopFor, an automated noncanonical amino acid parameterization tool.
 
 Modules
 -------
@@ -33,13 +33,17 @@ antechamber_runner
     Run antechamber / prepgen / parmchk2 / tleap to produce ``.ac``,
     ``.prepin``, ``.frcmod``, ``.lib`` files for each charged residue.
 
+hybrid_parameters
+    Protein-first hybrid force-field parameter generation, native
+    Lennard-Jones inheritance, and improper torsion conflict protection.
+
 residue_processor
     High-level driver that ties everything together: prepares the input MOL2,
     caps it, assigns partial charges, validates the result, and writes a
     single consolidated ``residue_meta.json`` per residue.
 """
 
-__version__ = "2.0.0"
+__version__ = "1.1.0"
 __all__ = [
     "mol2_utils",
     "peptide_splitter",
@@ -47,4 +51,5 @@ __all__ = [
     "resp_workflow",
     "antechamber_runner",
     "residue_processor",
+    "hybrid_parameters",
 ]

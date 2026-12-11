@@ -1,0 +1,50 @@
+{
+  "resname": "ZCL",
+  "head_name": "N",
+  "tail_name": null,
+  "main_chain": null,
+  "pre_head_type": "C",
+  "post_tail_type": "N",
+  "preserve_oxt": true,
+  "terminal_mode": "none",
+  "requested_head_name": "N",
+  "requested_tail_name": null,
+  "oxt_preserved": true,
+  "has_head": true,
+  "has_tail": false,
+  "applied_caps": [
+    "ACE"
+  ],
+  "net_charge": -1,
+  "net_charge_source": "full_context_amino_acid_neutral_backbone+terminal",
+  "charge_model": "bcc",
+  "charge_backend_meta": {
+    "charge_method": "bcc",
+    "charge_backend": "antechamber",
+    "net_charge": -1,
+    "charge_attempts": 1,
+    "sqm_diag_routine": 0,
+    "sqm_diag_fallback_used": false,
+    "charge_max_attempts": 5,
+    "files": {
+      "input_mol2": "<TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ZCL/residue_capped.mol2",
+      "output_mol2": "<TOPFOR_ROOT>/examples/peptide_mode/results_3q4l/ZCL/ZCL_capped.mol2"
+    }
+  },
+  "validation_warnings": [],
+  "source_input": "<TOPFOR_ROOT>/examples/peptide_mode/3q4l_peptide.mol2",
+  "source_subst_id": 6,
+  "source_subst_name": "ZCL372",
+  "external_bonds": [],
+  "is_polymer_internal": false,
+  "is_n_terminal_like": false,
+  "is_c_terminal_like": true,
+  "is_cyclic_like": false,
+  "topology": "c_term_like",
+  "has_oxt": true,
+  "has_n_terminal_protons": false,
+  "raw_head_name": "N",
+  "raw_tail_name": null,
+  "full_context_net_charge": 0,
+  "full_context_charge_source": "full_context_amino_acid_neutral_backbone"
+}

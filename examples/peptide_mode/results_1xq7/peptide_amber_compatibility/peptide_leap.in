@@ -1,0 +1,20 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep ../ABA/ABA.prepin
+loadamberprep ../BMT/BMT.prepin
+loadamberprep ../DAL/DAL.prepin
+loadamberprep ../MLE/MLE.prepin
+loadamberprep ../MVA/MVA.prepin
+loadamberprep ../SAR/SAR.prepin
+loadamberparams ../ABA/ABA_ff14SB.frcmod
+loadamberparams ../BMT/BMT_ff14SB.frcmod
+loadamberparams ../DAL/DAL_ff14SB.frcmod
+loadamberparams ../MLE/MLE_ff14SB.frcmod
+loadamberparams ../MVA/MVA_ff14SB.frcmod
+loadamberparams ../SAR/SAR_ff14SB.frcmod
+seq = { DAL MLE MLE MVA BMT ABA SAR MLE VAL MLE ALA }
+peptide = loadPDBusingSeq peptide_input.pdb seq
+bond peptide.1.N peptide.11.C
+check peptide
+saveamberparm peptide peptide_test.prmtop peptide_test.inpcrd
+quit

@@ -2,7 +2,7 @@
 
 This file explains how to set up the computer environment needed to run **TopFor**.
 
-Do not worry if you are new to Conda, AmberTools, PyMOL, ORCA, Multiwfn, or terminal commands. Follow the steps slowly and in the same order.
+This guide describes the installation and configuration of TopFor and its dependencies on Linux.
 
 ---
 
@@ -13,8 +13,9 @@ TopFor needs some other tools to work.
 For normal TopFor runs, you need:
 
 - **Python** — runs the TopFor code
-- **AmberTools** — makes AMBER files like `.prepin`, `.frcmod`, and `.lib`
+- **AmberTools 24** — makes AMBER files like `.prepin`, `.frcmod`, and `.lib`
 - **PyMOL** — helps with capping and PDB to MOL2 conversion
+- **ParmEd** — reads native AMBER parameter databases for selective hybrid parameter generation
 
 For RESP charge calculation, you also need:
 
@@ -55,7 +56,7 @@ TopFor/
 ├── topfor
 ├── Installation/
 │   ├── environment.yml
-│   ├── README.md
+│   ├── environment_setup.md
 │   └── setup_env.sh
 └── other topfor files
     
@@ -71,7 +72,6 @@ You can use one of these:
 - Miniconda
 - Anaconda
 - Miniforge
-- Mambaforge
 
 After installing it, open a terminal and check:
 
@@ -126,13 +126,15 @@ bash setup_env.sh
 
 This script does these checks:
 
-1. It sets `AMBERHOME`.
+1. It creates Conda activation hooks for `AMBERHOME`.
 2. It checks AmberTools.
-3. It checks PyMOL.
+3. It checks PyMOL and ParmEd.
 4. It checks optional RESP tools.
-5. It checks AMBER parameter files.
+5. It checks AMBER parameter files, including native supplementary parameter databases.
 
 You only need to run this once after creating the environment.
+
+After running the setup script, reactivate the environment using `conda deactivate` followed by `conda activate topfor`. Verify AMBERHOME using `echo "$AMBERHOME"`.
 
 After that, every time you run:
 
@@ -155,6 +157,7 @@ For normal TopFor usage, this is enough:
 ✓ tleap
 ✓ sqm
 ✓ pymol
+✓ parmed
 ```
 
 If the script says:
@@ -302,13 +305,7 @@ chmod +x "$HOME/software/orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg/orca"
 chmod +x "$HOME/software/orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg/orca_2mkl"
 ```
 
-ORCA may also need OpenMPI.
-
-On Ubuntu or Debian, you can install it with:
-
-```bash
-sudo apt install openmpi-bin libopenmpi-dev
-```
+Install the OpenMPI version compatible with your specific ORCA distribution. Consult the ORCA installation documentation.
 ---
 
 ## 10. Install Multiwfn for RESP
@@ -403,7 +400,7 @@ export LD_LIBRARY_PATH="$ORCA_DIR/lib:$LD_LIBRARY_PATH"
 Now test:
 
 ```bash
-"$NSAA_ORCA_EXE" --version
+test -x "$NSAA_ORCA_EXE" && echo "orca found"
 test -x "$NSAA_ORCA_2MKL_EXE" && echo "orca_2mkl found"
 test -x "$NSAA_MULTIWFN_EXE" && echo "Multiwfn_noGUI found"
 ```
@@ -415,6 +412,17 @@ cd path/to/TopFor/Installation
 bash setup_env.sh
 ```
 
-If ORCA and Multiwfn are found, RESP is ready.
+If ORCA and Multiwfn are found, the executable availability checks have passed. A successful RESP parameterization test is required to verify the complete workflow.
 
 ---
+
+## 13. Using an existing AMBER installation
+
+Users with an existing AMBER installation may configure it by setting AMBERHOME to the installation directory and adding its bin directory to PATH.
+
+    export AMBERHOME="/path/to/amber24"
+    export PATH="$AMBERHOME/bin:$PATH"
+
+The required Python dependencies, including PyMOL and ParmEd, must also be available.
+
+The supplied setup_env.sh is intended for Conda-installed AmberTools and should not be used unchanged for external AMBER installations.

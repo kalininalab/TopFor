@@ -1,0 +1,185 @@
+====================================================================================
+-------------------------------ring property (I)------------------------------------
+
+====================================================================================
+-------------------------------ring property (II)------------------------------------
+
+====================================================================================
+-------------------------------ring property (III)-----------------------------------
+atom[ 1] (OC5 ) is not in any ring (nr[1]=1)
+atom[ 2] (CC3 ) is not in any ring (nr[2]=1)
+atom[ 3] (HC2 ) is not in any ring (nr[3]=1)
+atom[ 4] (HC4 ) is not in any ring (nr[4]=1)
+atom[ 5] (CC6 ) is not in any ring (nr[5]=1)
+atom[ 6] (HC1 ) is not in any ring (nr[6]=1)
+atom[ 7] (N   ) is not in any ring (nr[7]=1)
+atom[ 8] (CA  ) is not in any ring (nr[8]=1)
+atom[ 9] (C   ) is not in any ring (nr[9]=1)
+atom[10] (O   ) is not in any ring (nr[10]=1)
+atom[11] (CB  ) is not in any ring (nr[11]=1)
+atom[12] (CG2 ) is not in any ring (nr[12]=1)
+atom[13] (OG1 ) is not in any ring (nr[13]=1)
+atom[14] (CD1 ) is not in any ring (nr[14]=1)
+atom[15] (CD2 ) is not in any ring (nr[15]=1)
+atom[16] (CE  ) is not in any ring (nr[16]=1)
+atom[17] (CZ  ) is not in any ring (nr[17]=1)
+atom[18] (CH  ) is not in any ring (nr[18]=1)
+atom[19] (CN  ) is not in any ring (nr[19]=1)
+atom[20] (H01 ) is not in any ring (nr[20]=1)
+atom[21] (H02 ) is not in any ring (nr[21]=1)
+atom[22] (H03 ) is not in any ring (nr[22]=1)
+atom[23] (H04 ) is not in any ring (nr[23]=1)
+atom[24] (H05 ) is not in any ring (nr[24]=1)
+atom[25] (H06 ) is not in any ring (nr[25]=1)
+atom[26] (H07 ) is not in any ring (nr[26]=1)
+atom[27] (H08 ) is not in any ring (nr[27]=1)
+atom[28] (H09 ) is not in any ring (nr[28]=1)
+atom[29] (H10 ) is not in any ring (nr[29]=1)
+atom[30] (H11 ) is not in any ring (nr[30]=1)
+atom[31] (H12 ) is not in any ring (nr[31]=1)
+atom[32] (H13 ) is not in any ring (nr[32]=1)
+atom[33] (H14 ) is not in any ring (nr[33]=1)
+atom[34] (H15 ) is not in any ring (nr[34]=1)
+atom[35] (H16 ) is not in any ring (nr[35]=1)
+atom[36] (H17 ) is not in any ring (nr[36]=1)
+atom[37] (NM1 ) is not in any ring (nr[37]=1)
+atom[38] (CM2 ) is not in any ring (nr[38]=1)
+atom[39] (HM3 ) is not in any ring (nr[39]=1)
+atom[40] (HM4 ) is not in any ring (nr[40]=1)
+atom[41] (HM5 ) is not in any ring (nr[41]=1)
+atom[42] (HM6 ) is not in any ring (nr[42]=1)
+
+====================================================================================
+-------------------------------aromatic property------------------------------------
+
+====================================================================================
+-------------------------------electronic property----------------------------------
+atom [ 1] (OC5 ) is an electron-withdrew atom
+atom [ 2] (CC3 ) is not an electron-withdrew atom
+atom [ 3] (HC2 ) is not an electron-withdrew atom
+atom [ 4] (HC4 ) is not an electron-withdrew atom
+atom [ 5] (CC6 ) is not an electron-withdrew atom
+atom [ 6] (HC1 ) is not an electron-withdrew atom
+atom [ 7] (N   ) is an electron-withdrew atom
+atom [ 8] (CA  ) is not an electron-withdrew atom
+atom [ 9] (C   ) is not an electron-withdrew atom
+atom [10] (O   ) is an electron-withdrew atom
+atom [11] (CB  ) is not an electron-withdrew atom
+atom [12] (CG2 ) is not an electron-withdrew atom
+atom [13] (OG1 ) is an electron-withdrew atom
+atom [14] (CD1 ) is not an electron-withdrew atom
+atom [15] (CD2 ) is not an electron-withdrew atom
+atom [16] (CE  ) is not an electron-withdrew atom
+atom [17] (CZ  ) is not an electron-withdrew atom
+atom [18] (CH  ) is not an electron-withdrew atom
+atom [19] (CN  ) is not an electron-withdrew atom
+atom [20] (H01 ) is not an electron-withdrew atom
+atom [21] (H02 ) is not an electron-withdrew atom
+atom [22] (H03 ) is not an electron-withdrew atom
+atom [23] (H04 ) is not an electron-withdrew atom
+atom [24] (H05 ) is not an electron-withdrew atom
+atom [25] (H06 ) is not an electron-withdrew atom
+atom [26] (H07 ) is not an electron-withdrew atom
+atom [27] (H08 ) is not an electron-withdrew atom
+atom [28] (H09 ) is not an electron-withdrew atom
+atom [29] (H10 ) is not an electron-withdrew atom
+atom [30] (H11 ) is not an electron-withdrew atom
+atom [31] (H12 ) is not an electron-withdrew atom
+atom [32] (H13 ) is not an electron-withdrew atom
+atom [33] (H14 ) is not an electron-withdrew atom
+atom [34] (H15 ) is not an electron-withdrew atom
+atom [35] (H16 ) is not an electron-withdrew atom
+atom [36] (H17 ) is not an electron-withdrew atom
+atom [37] (NM1 ) is an electron-withdrew atom
+atom [38] (CM2 ) is not an electron-withdrew atom
+atom [39] (HM3 ) is not an electron-withdrew atom
+atom [40] (HM4 ) is not an electron-withdrew atom
+atom [41] (HM5 ) is not an electron-withdrew atom
+atom [42] (HM6 ) is not an electron-withdrew atom
+
+====================================================================================
+--------------------------------connectivity property-------------------------------
+atom[ 1] (OC5 )     2   CC3
+atom[ 2] (CC3 )     1   OC5
+atom[ 2] (CC3 )     5   CC6
+atom[ 2] (CC3 )     7     N
+atom[ 3] (HC2 )     5   CC6
+atom[ 4] (HC4 )     5   CC6
+atom[ 5] (CC6 )     2   CC3
+atom[ 5] (CC6 )     3   HC2
+atom[ 5] (CC6 )     4   HC4
+atom[ 5] (CC6 )     6   HC1
+atom[ 6] (HC1 )     5   CC6
+atom[ 7] (N   )     2   CC3
+atom[ 7] (N   )     8    CA
+atom[ 7] (N   )    19    CN
+atom[ 8] (CA  )     7     N
+atom[ 8] (CA  )     9     C
+atom[ 8] (CA  )    11    CB
+atom[ 8] (CA  )    20   H01
+atom[ 9] (C   )     8    CA
+atom[ 9] (C   )    10     O
+atom[ 9] (C   )    37   NM1
+atom[10] (O   )     9     C
+atom[11] (CB  )     8    CA
+atom[11] (CB  )    12   CG2
+atom[11] (CB  )    13   OG1
+atom[11] (CB  )    21   H02
+atom[12] (CG2 )    11    CB
+atom[12] (CG2 )    14   CD1
+atom[12] (CG2 )    15   CD2
+atom[12] (CG2 )    22   H03
+atom[13] (OG1 )    11    CB
+atom[13] (OG1 )    23   H04
+atom[14] (CD1 )    12   CG2
+atom[14] (CD1 )    24   H05
+atom[14] (CD1 )    25   H06
+atom[14] (CD1 )    26   H07
+atom[15] (CD2 )    12   CG2
+atom[15] (CD2 )    16    CE
+atom[15] (CD2 )    27   H08
+atom[15] (CD2 )    28   H09
+atom[16] (CE  )    15   CD2
+atom[16] (CE  )    17    CZ
+atom[16] (CE  )    29   H10
+atom[17] (CZ  )    16    CE
+atom[17] (CZ  )    18    CH
+atom[17] (CZ  )    30   H11
+atom[18] (CH  )    17    CZ
+atom[18] (CH  )    31   H12
+atom[18] (CH  )    32   H13
+atom[18] (CH  )    33   H14
+atom[19] (CN  )     7     N
+atom[19] (CN  )    34   H15
+atom[19] (CN  )    35   H16
+atom[19] (CN  )    36   H17
+atom[20] (H01 )     8    CA
+atom[21] (H02 )    11    CB
+atom[22] (H03 )    12   CG2
+atom[23] (H04 )    13   OG1
+atom[24] (H05 )    14   CD1
+atom[25] (H06 )    14   CD1
+atom[26] (H07 )    14   CD1
+atom[27] (H08 )    15   CD2
+atom[28] (H09 )    15   CD2
+atom[29] (H10 )    16    CE
+atom[30] (H11 )    17    CZ
+atom[31] (H12 )    18    CH
+atom[32] (H13 )    18    CH
+atom[33] (H14 )    18    CH
+atom[34] (H15 )    19    CN
+atom[35] (H16 )    19    CN
+atom[36] (H17 )    19    CN
+atom[37] (NM1 )     9     C
+atom[37] (NM1 )    38   CM2
+atom[37] (NM1 )    39   HM3
+atom[38] (CM2 )    37   NM1
+atom[38] (CM2 )    40   HM4
+atom[38] (CM2 )    41   HM5
+atom[38] (CM2 )    42   HM6
+atom[39] (HM3 )    37   NM1
+atom[40] (HM4 )    38   CM2
+atom[41] (HM5 )    38   CM2
+atom[42] (HM6 )    38   CM2
+----------------------------------------END-----------------------------------------
+

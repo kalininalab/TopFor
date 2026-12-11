@@ -1,0 +1,14 @@
+{
+    "mode": "Peptide",
+    "charge_method": "bcc",
+    "successful_residues": [
+        "ABA",
+        "BMT",
+        "DAL",
+        "MLE",
+        "MVA",
+        "SAR"
+    ],
+    "failed_residues": [],
+    "total_execution_time_seconds": 38.164
+}

@@ -1,0 +1,25 @@
+
+
+=== ANTECHAMBER_CHARGE_ATTEMPT_1 ===
+CMD: antechamber -fi mol2 -i <TOPFOR_ROOT>/examples/batch_mode/results_updated/ALC/ALC_charge_attempts/attempt_1/residue_capped.mol2 -bk ALC -fo mol2 -o <TOPFOR_ROOT>/examples/batch_mode/results_updated/ALC/ALC_charge_attempts/attempt_1/ALC.mol2 -c bcc -at amber -nc 0
+=== STDOUT ===
+Info: acdoctor mode is on: check and diagnose problems in the input file.
+Info: The atom type is set to amber; the options available to the -at flag are
+      gaff, gaff2, amber, bcc, abcg2, and sybyl.
+
+-- Check Format for mol2 File --
+   Status: pass
+
+---Judge bond type for Residue 1 with ID of 1 and Name of ACE ---
+
+---Judge bond type for Residue 2 with ID of 2 and Name of ALC ---
+
+---Judge bond type for Residue 3 with ID of 3 and Name of NME ---
+Info: Total number of electrons: 124; net charge: 0
+
+Running: <AMBERHOME>/bin/sqm -O -i sqm.in -o sqm.out
+
+
+=== STDERR ===
+
+=== RETURN CODE === 0

@@ -1,0 +1,8 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep BMT.prepin
+loadamberparams BMT_gaff.frcmod
+BMT = loadmol2 BMT_capped.mol2
+check BMT
+saveamberparm BMT BMT_test_gaff.prmtop BMT_test_gaff.inpcrd
+quit

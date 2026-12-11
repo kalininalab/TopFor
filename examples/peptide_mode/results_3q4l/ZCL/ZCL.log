@@ -1,0 +1,65 @@
+
+
+=== CMD ===
+antechamber -i ZCL_capped.mol2 -fi mol2 -o ZCL.ac -fo ac -at amber -nc -1
+=== STDOUT ===
+Info: acdoctor mode is on: check and diagnose problems in the input file.
+Info: The atom type is set to amber; the options available to the -at flag are
+      gaff, gaff2, amber, bcc, abcg2, and sybyl.
+
+-- Check Format for mol2 File --
+   Status: pass
+
+---Judge bond type for Residue 1 with ID of 1 and Name of ACE ---
+
+---Judge bond type for Residue 2 with ID of 2 and Name of ZCL ---
+
+
+=== STDERR ===
+
+=== RETURN CODE ===
+0
+
+
+=== CMD ===
+prepgen -i ZCL.ac -o ZCL.prepin -m ZCL.mc -rn ZCL
+=== STDOUT ===
+
+PRE_HEAD_TYPE is     C
+Net charge of truncated molecule is    -1.00
+HEAD_ATOM      7    N
+MAIN_CHAIN     1    7    N
+MAIN_CHAIN     2    8   CA
+MAIN_CHAIN     3    9    C
+OMIT_ATOM      1    1  HC4
+OMIT_ATOM      2    2  CC5
+OMIT_ATOM      3    3  HC2
+OMIT_ATOM      4    4  OC1
+OMIT_ATOM      5    5  HC3
+OMIT_ATOM      6    6  CC6
+Number of mainchain atoms (including head and tail atom):     3
+Number of omited atoms:     6
+=== STDERR ===
+
+=== RETURN CODE ===
+0
+
+
+=== CMD ===
+parmchk2 -i ZCL.ac -f ac -o ZCL_ff14SB.frcmod -a N -p <AMBERHOME>/dat/leap/parm/parm10.dat -afrc <AMBERHOME>/dat/leap/parm/frcmod.ff14SB
+=== STDOUT ===
+
+=== STDERR ===
+
+=== RETURN CODE ===
+0
+
+
+=== CMD ===
+parmchk2 -i ZCL.ac -f ac -o ZCL_gaff.frcmod -a Y -p <AMBERHOME>/dat/leap/parm/gaff.dat
+=== STDOUT ===
+
+=== STDERR ===
+
+=== RETURN CODE ===
+0

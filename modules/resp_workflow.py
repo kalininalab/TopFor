@@ -131,24 +131,18 @@ def _parse_mol2_atoms(mol2_path: str) -> List[Mol2Atom]:
 
 
 def _guess_element(atom_name: str, atom_type: str) -> str:
-    at_alpha = re.sub(r"[^A-Za-z]", "", str(atom_type or "")).upper()
+    """Infer the element using the shared MOL2 parsing logic."""
+    from modules.mol2_utils import _guess_element as infer_element
 
-    if at_alpha:
-        for token, proper in _TWO_LETTER_ELEMENTS.items():
-            if at_alpha.startswith(token):
-                return proper
-        symbol = at_alpha[0].upper()
-        if symbol in _ATOMIC_NUMBERS:
-            return symbol
+    element = infer_element(atom_name, atom_type)
 
-    nm_alpha = re.sub(r"[^A-Za-z]", "", str(atom_name or "")).upper()
-    if nm_alpha:
-        symbol = nm_alpha[0].upper()
-        if symbol in _ATOMIC_NUMBERS:
-            return symbol
+    if element.upper() not in _ATOMIC_NUMBERS:
+        raise ValueError(
+            f"Unsupported element for RESP: {element} "
+            f"(atom={atom_name}, type={atom_type})"
+        )
 
-    return "C"
-
+    return element.capitalize()
 
 def _atomic_number(symbol: str) -> int:
     return _ATOMIC_NUMBERS.get(symbol.upper(), 0)

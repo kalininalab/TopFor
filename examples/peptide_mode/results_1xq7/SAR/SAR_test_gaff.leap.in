@@ -1,0 +1,8 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff
+loadamberprep SAR.prepin
+loadamberparams SAR_gaff.frcmod
+SAR = loadmol2 SAR_capped.mol2
+check SAR
+saveamberparm SAR SAR_test_gaff.prmtop SAR_test_gaff.inpcrd
+quit

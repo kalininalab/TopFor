@@ -1,0 +1,35 @@
+{
+  "protein_source": "<TOPFOR_ROOT>/examples/single_mode/results_MLE_updated/MLE/MLE_ff14SB_raw.frcmod",
+  "gaff_source": "<TOPFOR_ROOT>/examples/single_mode/results_MLE_updated/MLE/MLE_gaff.frcmod",
+  "native_parameter_database": "<AMBERHOME>/dat/leap/parm/parm10.dat",
+  "native_supplementary_database": "<AMBERHOME>/dat/leap/parm/frcmod.ff14SB",
+  "summary": {
+    "replaced_groups": 0,
+    "inherited_native_nonbon": 0,
+    "unresolved_groups": 0,
+    "removed_native_conflicts": 1,
+    "retained_native_equivalent": 0,
+    "retained_no_native": 0,
+    "retained_ambiguous": 0
+  },
+  "replacements": [],
+  "unresolved": [],
+  "native_improper_protection": [
+    {
+      "atom_types": "C-CT-N-CX",
+      "generated": [
+        1.1,
+        180.0,
+        2.0
+      ],
+      "native_types": "CT-CX-N-X",
+      "native": [
+        1.0,
+        180.0,
+        2
+      ],
+      "action": "REMOVE_NATIVE_CONFLICT"
+    }
+  ],
+  "native_nonbon_inheritance": []
+}

@@ -1,0 +1,53 @@
+{
+  "resname": "DAL",
+  "head_name": "N",
+  "tail_name": "C",
+  "main_chain": [
+    "CA"
+  ],
+  "pre_head_type": "C",
+  "post_tail_type": "N",
+  "preserve_oxt": false,
+  "terminal_mode": "none",
+  "requested_head_name": "N",
+  "requested_tail_name": "C",
+  "oxt_preserved": false,
+  "has_head": true,
+  "has_tail": true,
+  "applied_caps": [
+    "ACE",
+    "NME"
+  ],
+  "net_charge": 0,
+  "net_charge_source": "amino_acid_like_neutral_backbone",
+  "charge_model": "bcc",
+  "charge_backend_meta": {
+    "charge_method": "bcc",
+    "charge_backend": "antechamber",
+    "net_charge": 0,
+    "charge_attempts": 1,
+    "sqm_diag_routine": 0,
+    "sqm_diag_fallback_used": false,
+    "charge_max_attempts": 5,
+    "files": {
+      "input_mol2": "<TOPFOR_ROOT>/examples/batch_mode/results_updated/DAL/residue_capped.mol2",
+      "output_mol2": "<TOPFOR_ROOT>/examples/batch_mode/results_updated/DAL/DAL_capped.mol2"
+    }
+  },
+  "validation_warnings": [],
+  "source_input": null,
+  "source_subst_id": null,
+  "source_subst_name": null,
+  "external_bonds": [],
+  "is_polymer_internal": false,
+  "is_n_terminal_like": false,
+  "is_c_terminal_like": false,
+  "is_cyclic_like": false,
+  "topology": null,
+  "has_oxt": null,
+  "has_n_terminal_protons": null,
+  "raw_head_name": null,
+  "raw_tail_name": null,
+  "full_context_net_charge": null,
+  "full_context_charge_source": null
+}

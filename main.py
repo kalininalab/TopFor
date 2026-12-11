@@ -1,9 +1,9 @@
 """
-nsaa-paramgen
-=============
+TopFor
+======
 
-Command-line entry point for the NSAA AMBER (+ optional GROMACS)
-parameter generation pipeline.
+Command-line entry point for TopFor, an AMBER parameter generation
+pipeline for noncanonical amino acids (ncAAs).
 
 Typical usage
 -------------
@@ -12,20 +12,34 @@ Single residue::
 
     python main.py -i MLY.mol2
 
-Peptide mode (extract NSAAs, then process each, then build whole-peptide
+Peptide mode (extract ncAAs, then process each, then build whole-peptide
 prmtop/inpcrd)::
 
     python main.py -p peptide.mol2
 
-Generate GROMACS outputs as well::
-
-    python main.py -p peptide.mol2 --gmx
-
 Output
 ------
-Per residue: .lib, .frcmod (x2), .prepin, .prmtop, .inpcrd, (+ .top/.gro
-if --gmx). Peptide mode adds a ``peptide/`` folder with peptide.prmtop,
-peptide.inpcrd, and (if --gmx) peptide.top and peptide.gro.
+Per residue:
+    Residue parameter files:
+        <resname>.prepin
+        <resname>_<forcefield1>.frcmod (final hybrid)
+        <resname>_<forcefield1>_raw.frcmod
+        <resname>_<forcefield2>.frcmod
+        <resname>_hybrid_report.json
+
+    Capped residue files:
+        <resname>_capped.mol2
+        <resname>_capped.lib
+
+    AMBER compatibility test files:
+        <resname>_test_<forcefield>.leap.in
+        <resname>_test_<forcefield>.prmtop
+        <resname>_test_<forcefield>.inpcrd
+        <resname>_test_<forcefield>.log
+
+Peptide mode:
+    peptide_amber_compatibility/peptide_test.prmtop
+    peptide_amber_compatibility/peptide_test.inpcrd
 """
 from __future__ import annotations
 
@@ -33,6 +47,7 @@ import argparse
 import glob
 import json
 import shutil
+import time
 from pathlib import Path
 from typing import Iterable, List
 
@@ -66,8 +81,8 @@ def load_residue_map(path: str | None) -> dict:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "nsaa-paramgen: NSAA AMBER (+ optional GROMACS) parameter "
-            "generation (ff19SB/ff14SB + gaff/gaff2)."
+            "TopFor: AMBER parameter generation for noncanonical "
+            "amino acids (ncAAs)."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -76,22 +91,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
     group.add_argument("-i", "--input", nargs="+",
                        help="Single residue input(s) (.mol2 or .pdb).")
     group.add_argument("-p", "--peptide",
-                       help="Peptide input; extracts NSAAs, parametrizes "
-                            "each, then assembles whole-peptide prmtop/inpcrd.")
+                       help="Peptide input; extracts ncAAs, parametrizes "
+                            "each, then performs a whole-peptide AMBER compatibility test.")
     group.add_argument("-b", "--batch", nargs="+",
                        help="Batch input: file list / directory / glob.")
 
     parser.add_argument("-t", "--terminal", choices=TERMINAL_CHOICES, default="none")
     parser.add_argument("--forcefield1", "-fa",
-                        choices=["ff14SB", "ff19SB", "ff99SB"], default="ff19SB")
+                        choices=["ff14SB", "ff19SB"], default="ff14SB")
     parser.add_argument("--forcefield2", "-fb",
-                        choices=["gaff", "gaff2"], default="gaff2")
+                        choices=["gaff", "gaff2"], default="gaff")
     parser.add_argument("--charge", "-c",
                         choices=["gas", "bcc", "resp", "abcg2"], default="bcc")
-    parser.add_argument("--gmx", "-gmx", action="store_true",
-                        help="Also generate GROMACS .top/.gro for each "
-                             "residue (and for the whole peptide in -p mode). "
-                             "Requires ParmEd.")
     parser.add_argument("--map", default=None)
     parser.add_argument("--default-net-charge", type=int, default=0)
     parser.add_argument("--net-charge", "-nc", type=int, default=None)
@@ -186,6 +197,9 @@ def main() -> None:
     parser = build_arg_parser()
     args = parser.parse_args()
 
+    # Start TopFor execution timer
+    topfor_start = time.perf_counter()
+
     residue_map = load_residue_map(args.map)
 
     out_base = Path(args.out).resolve()
@@ -271,7 +285,7 @@ def main() -> None:
             forcefield1=args.forcefield1,
             forcefield2=args.forcefield2,
             charge=args.charge,
-            generate_gmx=args.gmx,
+            generate_gmx=False,
         )
 
         amber_ok = list(amber_result.get("successful", []))
@@ -297,19 +311,23 @@ def main() -> None:
 
         # ---------- peptide-level assembly (-p only) ----------
         if args.peptide and successful_resnames:
-            print("\n--- Assembling whole-peptide topology ---")
+            print("\n--- Whole-peptide AMBER compatibility test ---")
+            peptide_assembly_start = time.perf_counter()
+
             try:
+                peptide_assembly_start = time.perf_counter()
                 peptide_result = assemble_peptide(
                     peptide_input=args.peptide,
                     successful_resnames=successful_resnames,
                     out_base=str(out_base),
                     forcefield1=args.forcefield1,
                     forcefield2=args.forcefield2,
-                    generate_gmx=args.gmx,
+                    charge_model=args.charge,  # NEW
+                    generate_gmx=False,
                 )
                 if peptide_result.get("status") == "ok":
-                    print(f"Peptide prmtop : {peptide_result['prmtop']}")
-                    print(f"Peptide inpcrd : {peptide_result['inpcrd']}")
+                    print(f"Compatibility test prmtop : {peptide_result['prmtop']}")
+                    print(f"Compatibility test inpcrd : {peptide_result['inpcrd']}")
                     if peptide_result.get("top"):
                         print(f"Peptide top    : {peptide_result['top']}")
                         print(f"Peptide gro    : {peptide_result['gro']}")
@@ -318,12 +336,35 @@ def main() -> None:
                         print(f"[WARN] residues without prepin/frcmod skipped "
                               f"during assembly: {missing}")
                 else:
-                    print(f"[FAILED] peptide assembly: "
+                    print(f"[WARN] Whole-peptide compatibility test failed: "
                           f"{peptide_result.get('reason', 'unknown')}")
                     print(f"  see {peptide_result.get('log')}")
             except Exception as exc:
-                print(f"[FAILED] peptide assembly: {exc}")
+                print(f"[WARN] Whole-peptide compatibility test failed: {exc}")
                 peptide_result = {"status": "failed", "reason": str(exc)}
+
+            finally:
+                peptide_assembly_elapsed = time.perf_counter() - peptide_assembly_start
+
+                assembly_timing = {
+                    "peptide_assembly": {
+                        "status": (
+                            "SUCCESS"
+                            if peptide_result.get("status") == "ok"
+                            else "FAILED"
+                        ),
+                        "time_seconds": round(peptide_assembly_elapsed, 4),
+                    }
+                }
+
+                timing_file = out_base / "peptide_compatibility_timing.json"
+                timing_file.write_text(
+                    json.dumps(assembly_timing, indent=4),
+                    encoding="utf-8",
+                )
+
+                print(f"Peptide compatibility test time: {peptide_assembly_elapsed:.4f} seconds")
+
     else:
         print("\nNo charged .mol2 files were generated. Skipping AMBER toolchain.")
 
@@ -355,12 +396,49 @@ def main() -> None:
         for r in failed_resnames:
             print(f"  - {r}: {short_reasons.get(r, 'unknown error')}")
     if peptide_result and peptide_result.get("status") == "ok":
-        print(f"\nPeptide topology written to: {Path(peptide_result['prmtop']).parent}")
+        print(f"\nPeptide compatibility test outputs written to: {Path(peptide_result['prmtop']).parent}")
     print(f"\nSee {out_base / 'successful_residues.txt'}")
     print(f"See {out_base / 'failed_residues.txt'}")
     if failed_resnames:
         print(f"Failed residue folders moved into {out_base / 'failed'}/")
+    # ---------------------------------------------------------
+    # TopFor execution time
+    # ---------------------------------------------------------
+    total_time = time.perf_counter() - topfor_start
 
+    if args.peptide:
+        mode = "Peptide"
+    elif args.batch:
+        mode = "Batch"
+    else:
+        mode = "Single"
+
+    print("\n" + "=" * 60)
+    print("TopFor Execution Summary")
+    print("=" * 60)
+    print(f"Mode                 : {mode}")
+    print(f"Charge method        : {args.charge}")
+    print(f"Successful residues  : {len(successful_resnames)}")
+    print(f"Failed residues      : {len(failed_resnames)}")
+    print(f"Total execution time : {total_time:.2f} seconds")
+    print("=" * 60)
+
+    timing_report = {
+        "mode": mode,
+        "charge_method": args.charge,
+        "successful_residues": successful_resnames,
+        "failed_residues": failed_resnames,
+        "total_execution_time_seconds": round(total_time, 3),
+    }
+
+    timing_path = out_base / "topfor_timing.json"
+
+    timing_path.write_text(
+        json.dumps(timing_report, indent=4),
+        encoding="utf-8"
+    )
+
+    print(f"Timing report saved to: {timing_path}")
 
 if __name__ == "__main__":
     main()
